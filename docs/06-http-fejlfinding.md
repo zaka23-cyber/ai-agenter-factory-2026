@@ -12,7 +12,7 @@ Runneren har plads til ét job ad gangen. Den er optaget, fra jobbet reserveres,
 
 ## Private logs
 
-Startscriptet skriver tjenestens log til `.local/runner/server.log` under roden af det repository, hvorfra runneren blev startet. Runneren gemmer rå agentlog og slutresultat i en undermappe under `.local/runner/`, navngivet efter jobbets id. Tjenesten opretter disse stier under kørsel. Hold logindholdet privat.
+Startscriptet skriver tjenestens log til `.local/runner/server.log` under hovedcheckoutets rod. Det finder hovedcheckout gennem Git, så alle worktrees bruger samme nøgle, kø og logplacering. Runneren gemmer rå agentlog og slutresultat i en undermappe under denne `.local/runner/`, navngivet efter jobbets id. Tjenesten opretter disse stier under kørsel. Hold logindholdet privat.
 
 ## Resultater
 
