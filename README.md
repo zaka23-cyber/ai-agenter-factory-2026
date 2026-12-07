@@ -2,7 +2,7 @@
 
 Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præciseret af AI, udført af en kodeagent og afleveret som pull requests til min gennemgang.
 
-**Status: fundament under opsætning. Basic A, Basic B og Advanced er endnu ikke gennemført.**
+**Status: n8n kører, GitHub-repositoryet er oprettet, og forbindelsestesten er bestået. Basic A, Basic B og Advanced er endnu ikke gennemført.**
 
 ## Start her
 
@@ -17,7 +17,11 @@ Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præci
 
 `workflows/00-forbindelsestest.json` læser repository og labels fra GitHubs offentlige API og kontrollerer projektets opsætning. Det startes manuelt, ændrer intet på GitHub og kræver ingen token. Det er en forbindelsestest, ikke den færdige fabrik.
 
+Testen er importeret i n8n og kørt med n8n's Server CLI den 7. december 2026. [Det faktiske kontrolresultat](docs/evidence/00-forbindelsestest.json) viser `setup_verified: true` og ti verificerede labels.
+
 Workflows, der senere ændrer issues og opretter pull requests, skal have en separat GitHub-credential i n8n. Den er endnu ikke konfigureret til dette projekt.
+
+[Første planlagte opgave: AI-præcisering i n8n](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1) ligger i `Ideas`.
 
 ## Struktur
 

@@ -1,0 +1,23 @@
+{
+  "setup_verified": true,
+  "repository": "zaka23-cyber/ai-agenter-factory-2026",
+  "repository_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026",
+  "public_repository": true,
+  "issues_enabled": true,
+  "default_branch": "main",
+  "verified_labels": [
+    "Ideas",
+    "Refining",
+    "Ready for approval",
+    "Approved",
+    "Building",
+    "Waiting for you",
+    "Stuck",
+    "Your QA",
+    "Done",
+    "Flagged"
+  ],
+  "verified_label_count": 10,
+  "checked_at": "2026-12-07T16:21:41.241Z",
+  "scope": "Kun læseadgang testet. AI-trin, GitHub-skriveadgang og runner er endnu ikke bygget."
+}
