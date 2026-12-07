@@ -2,7 +2,7 @@
 
 Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præciseret af AI, udført af en kodeagent og afleveret som pull requests til min gennemgang.
 
-**Status: GitHub-forbindelsen og AI-præcisering virker. Workflowet er publiceret og poller hvert andet minut. Start af kodeagent og sporing af pull requests er de næste dele af Basic A. Basic B og Advanced mangler.**
+**Status: Basic A er afprøvet fra idé og brugerens godkendelse til kodeagent og en pull request i `Your QA`. Opgave 3 afventer brugerens kodegennemgang og merge. Basic B og Advanced mangler.**
 
 ## Start her
 
@@ -11,6 +11,8 @@ Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præci
 - [Opgaver](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues)
 - [Trinvis opsætning](docs/01-opsaetning.md)
 - [Første AI-workflow og GitHub-forbindelse](docs/02-ai-praecisering.md)
+- [Manuel kodeagent i Basic A](docs/04-kodeagent.md)
+- [PR-sporing](docs/04-pr-sporing.md)
 - [Plan for eksamen](START-HER.md)
 - [Faktiske resultater og logbog](docs/03-logbog.md)
 
@@ -22,9 +24,18 @@ Testen er importeret i n8n og kørt med n8n's Server CLI den 7. december 2026. [
 
 `workflows/01-ai-praecisering.json` bruger AI til at foreslå en specifikation og skriver den som en kommentar på GitHub. Brugeren har indsat en særskilt GitHub-nøgle direkte i n8n. Skriveadgang, gentagen kørsel, genpræcisering og den automatiske tidsplan er afprøvet. Se [guiden til AI-præcisering](docs/02-ai-praecisering.md).
 
-[Det seneste faktiske AI-forslag](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1#issuecomment-7489449617) står i `Ready for approval`. Det skal gennemgås af brugeren. Prøverne tæller ikke som færdige byggeopgaver.
+[Den første egentlige kodeopgave](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/3) blev godkendt af brugeren, sat til `Building` af n8n og bygget af Codex. [PR 5](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/5) står til brugerens gennemgang. Det er én opgave under gennemløb; afleveringens krav om mindst fem opgaver er endnu ikke opfyldt.
 
-[Første planlagte opgave: AI-præcisering i n8n](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1) ligger i `Ideas`.
+## De tre workflows i Basic A
+
+| Del | Hvad den gør |
+| --- | --- |
+| Factory 01 | Præciserer idéer og sætter `Ready for approval` |
+| Factory 02 | Vælger én `Approved`-opgave og sætter `Building` |
+| Manuel Codex-start | Bygger på opgavens egen branch og kører lokale tests |
+| Factory 03 | Sætter `Your QA` ved åben PR og `Done` ved merge eller lukket issue |
+
+Kun brugeren godkender nye specifikationer og gennemgår kode før merge. Automatisk agentstart gennem en HTTP-runner hører til Basic B.
 
 ## Struktur
 

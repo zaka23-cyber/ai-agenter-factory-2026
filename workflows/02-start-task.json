@@ -1,0 +1,255 @@
+{
+  "id": "Factory2026Start02",
+  "name": "Factory 02 - Start godkendt opgave",
+  "active": false,
+  "nodes": [
+    {
+      "id": "542881af-f4cf-5e1f-bd84-b5e1fe143b37",
+      "name": "Start manuelt",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bcaab0b4-1cd6-5889-9568-a3607131652a",
+      "name": "Hvert andet minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "id": "dc5d7d3a-a562-56bc-b277-0ca87893e330",
+      "name": "Læs køen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues?state=open&per_page=100&sort=created&direction=asc",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "position": [
+        240,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "4b19b57e-fcc8-5dd4-a989-c35b9b09d9b5",
+      "name": "Vælg godkendt opgave",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const owner = 'zaka23-cyber';\nconst states = ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\nconst issues = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]).filter(issue => issue.state === 'open' && !issue.pull_request && issue.user?.login === owner);\nif (issues.some(issue => issue.labels.some(label => label.name === 'Building'))) return [];\nconst task = issues.filter(issue => {\n  const active = issue.labels.map(label => label.name).filter(label => states.includes(label));\n  return active.length === 1 && active[0] === 'Approved';\n}).sort((a, b) => a.number - b.number)[0];\nreturn task ? [{ json: task }] : [];\n"
+      },
+      "position": [
+        480,
+        80
+      ]
+    },
+    {
+      "id": "3d2a8c93-3a9f-5632-9edb-83c58c418b7b",
+      "name": "Læs opgaven igen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "position": [
+        720,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "0828d04b-e9ce-5697-9996-b88475fabc65",
+      "name": "Kontroller godkendelse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const issue = $input.first().json;\nconst selected = $('Vælg godkendt opgave').first().json;\nconst states = ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\nconst labels = (issue.labels || []).map(label => label.name);\nconst active = labels.filter(label => states.includes(label));\nif (issue.number !== selected.number || issue.user?.login !== 'zaka23-cyber' || issue.state !== 'open' || issue.pull_request || active.length !== 1 || active[0] !== 'Approved') throw new Error('Opgaven er ikke længere godkendt til start');\nreturn [{json: {number: issue.number, labels: [...labels.filter(label => !states.includes(label)), 'Building']}}];\n"
+      },
+      "position": [
+        960,
+        80
+      ]
+    },
+    {
+      "id": "65cdb33b-451a-5936-8566-f4050bb9bc44",
+      "name": "Sæt Building",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "PATCH",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({labels: $json.labels}) }}"
+      },
+      "position": [
+        1200,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "1856ebf2-6392-5b0e-a766-2f8872d2ed88",
+      "name": "Klar til manuel Codex-start",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{issue_number:$json.number,issue_url:$json.html_url,state:'Building',next_step:'Start Codex manuelt på issue-'+$json.number+'. Ingen kodeagent er startet af dette workflow.'}}];"
+      },
+      "position": [
+        1440,
+        80
+      ]
+    },
+    {
+      "id": "baed00bc-63bf-5c86-9125-1b7408d1d5bc",
+      "name": "Basic A",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Start af en opgave\nKun ejerens Approved-opgaver kan vælges. En Building-opgave spærrer køen.\n\nn8n sætter Building. Codex startes manuelt bagefter; automatisk agentstart hører til Basic B.\n\nKør ikke manuel start samtidig med tidsplanen. Dette er en prototype med én kørsel ad gangen, ikke en atomisk kølås.",
+        "height": 240,
+        "width": 650
+      },
+      "position": [
+        200,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Start manuelt": {
+      "main": [
+        [
+          {
+            "node": "Læs køen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvert andet minut": {
+      "main": [
+        [
+          {
+            "node": "Læs køen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs køen": {
+      "main": [
+        [
+          {
+            "node": "Vælg godkendt opgave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vælg godkendt opgave": {
+      "main": [
+        [
+          {
+            "node": "Læs opgaven igen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs opgaven igen": {
+      "main": [
+        [
+          {
+            "node": "Kontroller godkendelse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontroller godkendelse": {
+      "main": [
+        [
+          {
+            "node": "Sæt Building",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Building": {
+      "main": [
+        [
+          {
+            "node": "Klar til manuel Codex-start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 45
+  },
+  "pinData": {},
+  "tags": []
+}

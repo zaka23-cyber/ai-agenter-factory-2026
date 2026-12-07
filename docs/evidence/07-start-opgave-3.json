@@ -1,0 +1,22 @@
+{
+  "workflow_id": "Factory2026Start02",
+  "status": "success",
+  "started_at": "2026-12-07T17:15:42.928Z",
+  "stopped_at": "2026-12-07T17:15:46.267Z",
+  "executed_nodes": [
+    "Start manuelt",
+    "Læs køen",
+    "Vælg godkendt opgave",
+    "Læs opgaven igen",
+    "Kontroller godkendelse",
+    "Sæt Building",
+    "Klar til manuel Codex-start"
+  ],
+  "last_node": "Klar til manuel Codex-start",
+  "result": {
+    "issue_number": 3,
+    "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/3",
+    "state": "Building",
+    "next_step": "Start Codex manuelt på issue-3. Ingen kodeagent er startet af dette workflow."
+  }
+}
