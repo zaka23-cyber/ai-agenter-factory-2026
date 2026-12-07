@@ -1,0 +1,14 @@
+{
+  "workflow_id": "Factory2026Start02",
+  "status": "success",
+  "started_at": "2026-12-07T17:16:35.495Z",
+  "stopped_at": "2026-12-07T17:16:36.207Z",
+  "executed_nodes": [
+    "Start manuelt",
+    "Læs køen",
+    "Vælg godkendt opgave"
+  ],
+  "selected_tasks": 0,
+  "building_task_already_exists": 3,
+  "note": "En eksisterende Building-opgave forhindrede en ny start."
+}
