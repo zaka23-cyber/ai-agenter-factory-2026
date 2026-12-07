@@ -2,7 +2,7 @@
 
 Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præciseret af AI, udført af en kodeagent og afleveret som pull requests til min gennemgang.
 
-**Status: n8n kører, GitHub-forbindelsestesten og en rigtig AI-forhåndsvisning er bestået. GitHub-skriveadgang afventer brugerens token. Basic A, Basic B og Advanced er endnu ikke gennemført.**
+**Status: GitHub-forbindelsen og AI-præcisering virker. Workflowet er publiceret og poller hvert andet minut. Start af kodeagent og sporing af pull requests er de næste dele af Basic A. Basic B og Advanced mangler.**
 
 ## Start her
 
@@ -20,7 +20,9 @@ Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præci
 
 Testen er importeret i n8n og kørt med n8n's Server CLI den 7. december 2026. [Det faktiske kontrolresultat](docs/evidence/00-forbindelsestest.json) viser `setup_verified: true` og ti verificerede labels.
 
-`workflows/01-ai-praecisering.json` er bygget med et AI-trin og en særskilt skrivegren. GitHub-credentialen **Factory - GitHub eksamensrepo** har endnu intet token. Workflowet er derfor i forhåndsvisning med tidsplanen deaktiveret. Se [guiden til AI-præcisering](docs/02-ai-praecisering.md).
+`workflows/01-ai-praecisering.json` bruger AI til at foreslå en specifikation og skriver den som en kommentar på GitHub. Brugeren har indsat en særskilt GitHub-nøgle direkte i n8n. Skriveadgang, gentagen kørsel, genpræcisering og den automatiske tidsplan er afprøvet. Se [guiden til AI-præcisering](docs/02-ai-praecisering.md).
+
+[Det seneste faktiske AI-forslag](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1#issuecomment-7489449617) står i `Ready for approval`. Det skal gennemgås af brugeren. Prøverne tæller ikke som færdige byggeopgaver.
 
 [Første planlagte opgave: AI-præcisering i n8n](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1) ligger i `Ideas`.
 

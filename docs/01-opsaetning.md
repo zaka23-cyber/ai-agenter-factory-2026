@@ -43,13 +43,11 @@ Testen bekræfter læseadgang til repositoryet og opsætningen af labels. Den te
 
 JSON-kilden ligger i `workflows/00-forbindelsestest.json`. Hvis du på en ny installation importerer den via n8n's menu, kan workflowet få et andet ID; brug i så fald linket fra din egen n8n-oversigt. Import til den eksisterende installation må ikke overskrive andre workflows.
 
-## Næste etape
+## Første AI-workflow er nu klar
 
-1. Gennemgå og tilpas specifikationsskabelonen.
-2. Vælg model til AI-trinnet og kontroller adgang og omkostninger.
-3. Opret projektets GitHub-credential i n8n, så workflowet kan kommentere og ændre labels. Den er endnu ikke oprettet.
-4. Byg præciseringsworkflowet og prøv det på den første idé.
-5. Du godkender specifikationen før en kodeagent bygger den.
+GitHub-credentialen er oprettet og testet. AI-trinnet bruger den eksisterende Anthropic-forbindelse med Claude Sonnet 4.6. Workflowet kan skrive en specifikation som kommentar, sætte `Ready for approval` og præcisere igen efter nyt input. Se [AI-workflowet og dets tests](02-ai-praecisering.md).
+
+Næste trin er brugerens gennemgang af specifikation og prompt. Derefter bygger vi startworkflowet og sporing af pull requests, så Basic A får et helt gennemløb.
 
 ## Dokumentation
 

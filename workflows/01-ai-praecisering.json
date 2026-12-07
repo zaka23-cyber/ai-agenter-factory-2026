@@ -33,7 +33,7 @@
         0,
         200
       ],
-      "disabled": true
+      "disabled": false
     },
     {
       "id": "3a97615c-2a01-5328-9273-4345b5839fb7",
@@ -46,7 +46,7 @@
             {
               "id": "write",
               "name": "write_to_github",
-              "value": false,
+              "value": true,
               "type": "boolean"
             },
             {
@@ -95,12 +95,20 @@
         },
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
       },
       "position": [
         480,
         100
-      ]
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
     },
     {
       "id": "89c32c03-bfd7-50f7-97b3-c8795889a05c",
@@ -140,12 +148,20 @@
               "responseFormat": "json"
             }
           }
-        }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
       },
       "position": [
         960,
         100
-      ]
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
     },
     {
       "id": "d4b4f875-c7dd-5b9b-8274-6bf7af692dd9",
@@ -247,12 +263,20 @@
         },
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
       },
       "position": [
         1920,
         -220
-      ]
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
     },
     {
       "id": "104956bf-04ed-59cc-a8a6-8b19dee3de9d",
@@ -450,12 +474,20 @@
         },
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
       },
       "position": [
         3600,
         -220
-      ]
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
     },
     {
       "id": "f1de2aa4-e828-54e0-9a76-d2712dd8aaad",
@@ -560,12 +592,20 @@
         },
         "options": {
           "timeout": 15000
-        }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
       },
       "position": [
         4560,
         -220
-      ]
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
     },
     {
       "id": "a1c1d4b4-a8d1-5fff-9b78-4c6710c781bf",
@@ -636,7 +676,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "parameters": {
-        "content": "## Factory 01: AI-præcisering\nSkrivning: False. Tidsplan aktiveret: False. Workflowet importeres upubliceret.\n\n1. Manuel prøve: læs issue → Claude → valideret specifikation.\n2. Indsæt GitHub-token i den separate credential.\n3. Gennemgå prompt og prøve; byg og importer skriveversionen.\n4. Test kommentar og labels; aktiver derefter tidsplan og Publish.\n\nKun brugeren sætter Approved. Kodeagent og runner startes ikke her.",
+        "content": "## Factory 01: AI-præcisering\nSkrivning: True. Tidsplan aktiveret: True. Workflowet importeres upubliceret.\n\n1. Manuel prøve: læs issue → Claude → valideret specifikation.\n2. Indsæt GitHub-token i den separate credential.\n3. Gennemgå prompt og prøve; byg og importer skriveversionen.\n4. Test kommentar og labels; aktiver derefter tidsplan og Publish.\n\nKun brugeren sætter Approved. Kodeagent og runner startes ikke her.",
         "height": 310,
         "width": 690
       },
