@@ -26,5 +26,14 @@
   "job_acknowledged": true,
   "pull_request": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/9",
   "pull_request_base": "issue-6",
-  "merged": false
+  "merged": false,
+  "restart_check": {
+    "shared_state_across_worktrees": true,
+    "http_key_preserved": true,
+    "docker_health_status": 200,
+    "authenticated_results_status": 200,
+    "pending_results": 0,
+    "busy": false
+  },
+  "operator_followup": "Clarified the shared log directory in the same documentation file and PR after runner review."
 }

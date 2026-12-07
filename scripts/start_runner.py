@@ -18,7 +18,9 @@ def main():
     parser.add_argument("--base-ref", default="main")
     args = parser.parse_args()
     os.umask(0o077)
-    state = ROOT / ".local/runner"
+    # Alle worktrees skal bruge samme nøgle, kø og serverlås, også efter genstart.
+    common = Path(subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, text=True).strip())
+    state = common.parent / ".local/runner"
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         with urllib.request.urlopen("http://127.0.0.1:8765/health", timeout=2) as response:
@@ -40,7 +42,7 @@ def main():
         try:
             with urllib.request.urlopen("http://127.0.0.1:8765/health", timeout=1) as response:
                 if json.load(response).get("service") == "factory-basic-b":
-                    print("HTTP-runner klar på 127.0.0.1:8765. Privat tilstand: .local/runner/")
+                    print("HTTP-runner klar på 127.0.0.1:8765. Privat tilstand i hovedcheckouts .local/runner/")
                     return
         except OSError:
             if process.poll() is not None:

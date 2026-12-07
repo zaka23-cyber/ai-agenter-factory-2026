@@ -46,6 +46,8 @@ Se [driftsvejledningen](../runner/README.md) for start, HTTP-kontrakt, private l
 
 Docker-n8n kunne nå den lokale tjeneste via host.docker.internal og hente resultater med den separate HTTP-credential. GitHub-credentialen blev bevaret. Raw n8n-output opbevares lokalt, fordi det kan indeholde private kørselsoplysninger.
 
+Efter prøveopgaven blev driftstilstanden samlet i hovedcheckouts .local/runner. Alle worktrees bruger dermed samme nøgle og lås. Tjenesten blev genstartet med den samme nøgle, og forbindelsen fra Docker blev kontrolleret igen.
+
 ## Første rigtige HTTP-opgave
 
 Brugeren svarede “Ja, kør prøveopgave 7”. Godkendelsen af den afgrænsede dokumentationsopgave blev [registreret på issuet](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/7#issuecomment-7496394039).

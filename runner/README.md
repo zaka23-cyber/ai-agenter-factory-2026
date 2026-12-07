@@ -43,7 +43,7 @@ Runneren bygger i `~/.codex/worktrees/factory-runner-issue-N/ai-agenter-factory-
 
 Codex bruger workspace-write, kommando-netværk slået fra, begrænset shellmiljø og uden global Codex-konfiguration. Runneren har adgang til GitHub, committer og pusher, men merger aldrig. Et job har 30 minutter inklusive checkout og aflevering. Ved timeout stoppes Codex-procesgruppen og dens børn. Genstart under et job giver stuck frem for automatisk dobbeltkørsel.
 
-Private prompts, rå log, slutresultat og jobtilstand ligger i `.local/runner/ID/`. Startloggen ligger i `.local/runner/server.log`. Ved stop af tjenesten sendes TERM til den PID, som `/health` viser. Se først, om der er et job; et afbrudt job kræver gennemgang før genkø.
+Private prompts, rå log, slutresultat og jobtilstand ligger i hovedcheckouts `.local/runner/ID/`. Startloggen ligger i `.local/runner/server.log`. Startscriptet finder hovedcheckout gennem Git, så alle worktrees genbruger samme HTTP-nøgle, kø og serverlås, også efter en genstart. Ved stop af tjenesten sendes TERM til den PID, som `/health` viser. Se først, om der er et job; et afbrudt job kræver gennemgang før genkø.
 
 Dette er Basic B, ikke Advanced-containeren: agenten har endnu ikke fuld læseisolering, og testoplysninger i PR'en er agentens egne. Runneren kontrollerer resultatformat, at done har en ændring, og almindelige credentialmønstre i den staged diff. Den kører endnu ikke uafhængigt hele testsuiten.
 
