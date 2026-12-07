@@ -1,0 +1,927 @@
+{
+  "id": "Factory2026Results04",
+  "name": "Factory 04 - Runnerresultater og svar",
+  "active": false,
+  "nodes": [
+    {
+      "id": "71bfb487-66b4-5920-9a82-41f6b14b5869",
+      "name": "Start manuelt",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "8093d4ac-c535-5940-912a-55818d349eba",
+      "name": "Hvert minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "id": "8fb05983-d038-5faf-a143-2d8b779c9b08",
+      "name": "Hent resultater",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "http://host.docker.internal:8765/results",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FactoryRunnerHTTP2026",
+          "name": "Factory - lokal HTTP-runner"
+        }
+      }
+    },
+    {
+      "id": "21d2293e-99ff-598b-86cf-db6d6f887ddb",
+      "name": "Afsluttede jobs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return ($input.first().json.jobs || []).map(json=>({json}));"
+      },
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "id": "23f25fbd-ce33-51d6-b690-c55b9e78d7d3",
+      "name": "Læs resultatets opgave",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        680,
+        0
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "f77b5960-ab73-5dc5-91e6-0356e5682743",
+      "name": "Læs resultatets kommentarer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number + '/comments?per_page=100' }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        900,
+        0
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "733a1aa7-2a77-5298-9013-5f8c8d62f59b",
+      "name": "Planlæg resultat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const job = $('Afsluttede jobs').first().json;\nconst issue = $('Læs resultatets opgave').first().json;\nconst response = $input.first().json;\nif (response.statusCode !== 200 || !Array.isArray(response.body)) throw new Error('Kommentarsvar er ugyldigt');\nif (response.body.length >= 100) throw new Error('Kommentargrænsen er nået; gennemgå resultatet manuelt');\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== job.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Resultat tilhører ikke en tilladt opgave');\nconst result = job.result;\nconst target = {done:'Your QA',question:'Waiting for you',stuck:'Stuck'}[result.status];\nif (!target) throw new Error('Ukendt agentstatus');\nconst marker = `<!-- factory-runner:v1 job=${job.job_id} status=${result.status} -->`;\nconst skip = issue.state !== 'open' || active.length !== 1 || active[0] !== 'Building';\nconst comment = [marker, result.status === 'question' ? '## Kodeagenten har et spørgsmål' : '## Kodeagenten stoppede', result.summary,\n  ...(result.questions || []).map(q => '- ' + q),\n  result.status === 'question' ? 'Svar i en ny kommentar. Det genkøer denne allerede godkendte opgave.' : 'Gennemgå årsagen. Sæt selv Approved for at prøve igen, eller luk opgaven.'].join('\\n\\n');\nreturn [{json:{job_id:job.job_id,number:job.number,status:result.status,target,skip,\n  comment_needed:!response.body.some(c => c.user?.login === 'zaka23-cyber' && String(c.body || '').startsWith(marker)),\n  comment_body:comment, labels:[...labels.filter(l => !states.includes(l)),target]}}];\n"
+      },
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "id": "f2f1db9b-ad4b-56e4-8c2c-0bc27fcb8243",
+      "name": "Spring resultat over?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0ba4f689-c54f-4df6-abe3-3296c6f05a77",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1340,
+        0
+      ]
+    },
+    {
+      "id": "4e4255de-2599-58a6-ac5b-5b60de197041",
+      "name": "Er resultatet done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6481ded-5beb-4120-866f-b66ca524f710",
+              "leftValue": "={{ $json.status === 'done' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1560,
+        100
+      ]
+    },
+    {
+      "id": "e4afff96-cc43-5542-8576-069b395cd3f1",
+      "name": "Opret eller find PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:8765/jobs/' + $json.job_id + '/pull-request' }}",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "position": [
+        1780,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FactoryRunnerHTTP2026",
+          "name": "Factory - lokal HTTP-runner"
+        }
+      }
+    },
+    {
+      "id": "20a1e25d-190e-58ef-8ac0-ddf2409406b0",
+      "name": "Ny resultatkommentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6afef837-a9ef-4ceb-bec5-9b090bd31f53",
+              "leftValue": "={{ $json.comment_needed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1780,
+        200
+      ]
+    },
+    {
+      "id": "93128a2d-ee9b-5950-bbbd-c902c58171f3",
+      "name": "Skriv resultatkommentar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number + '/comments' }}",
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({body:$json.comment_body}) }}"
+      },
+      "position": [
+        2000,
+        180
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "154f6632-5d0c-5c61-9647-7386e8ee22f0",
+      "name": "Læs før resultatstatus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $('Planlæg resultat').first().json.number }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        2220,
+        0
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "c2bdc3ac-5843-5949-896c-2a4b7e193b0f",
+      "name": "Bevar menneskets beslutning",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const issue = $input.first().json;\nconst task = $('Planlæg resultat').first().json;\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== task.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Opgaven er ændret');\n// En menneskelig beslutning mellem læsningerne bevares. Jobbet kvitteres stadig.\nreturn [{json:{...task,write:issue.state === 'open' && active.length === 1 && active[0] === 'Building',\n  labels:[...labels.filter(l => !states.includes(l)),task.target]}}];\n"
+      },
+      "position": [
+        2440,
+        0
+      ]
+    },
+    {
+      "id": "0b30b5e6-f2e7-5a0d-8552-03c22785648a",
+      "name": "Skriv resultatstatus?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2697f939-947a-41ea-87a9-3f909421cdfc",
+              "leftValue": "={{ $json.write }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2660,
+        0
+      ]
+    },
+    {
+      "id": "f82f4537-0e15-5691-a04d-9714ca22a0dc",
+      "name": "Sæt resultatstatus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "PATCH",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({labels:$json.labels}) }}"
+      },
+      "position": [
+        2880,
+        0
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "1872b138-bff8-5d72-8f66-eb96c44f1789",
+      "name": "Kvitter resultat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:8765/jobs/' + $('Planlæg resultat').first().json.job_id + '/ack' }}",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "position": [
+        3100,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FactoryRunnerHTTP2026",
+          "name": "Factory - lokal HTTP-runner"
+        }
+      }
+    },
+    {
+      "id": "d24dfa1e-3c5e-5f3f-8e38-a356987339e9",
+      "name": "Læs ventende issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues?state=open&labels=Waiting%20for%20you&per_page=100",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        240,
+        600
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "5c1ea427-b184-57de-8f52-d8b763f36d67",
+      "name": "Ventende opgaver",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all().flatMap(i=>Array.isArray(i.json)?i.json:[i.json]).filter(i=>!i.pull_request && i.user?.login==='zaka23-cyber' && i.labels.filter(l=>['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'].includes(l.name)).map(l=>l.name).join()==='Waiting for you').map(json=>({json}));"
+      },
+      "position": [
+        460,
+        600
+      ]
+    },
+    {
+      "id": "1759212a-a3de-5f15-9d9d-b2f95c32fd6b",
+      "name": "Læs spørgsmål og svar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number + '/comments?per_page=100' }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        680,
+        600
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "caa304d1-ecae-5f55-bf3c-b6e5d925436f",
+      "name": "Find ejerens svar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const issues = $('Ventende opgaver').all();\nconst responses = $input.all();\nif (issues.length !== responses.length) throw new Error('Kommentarsvar matcher ikke opgaverne');\nconst out = [];\nfor (let index = 0; index < issues.length; index++) {\n  const issue = issues[index].json;\n  const response = responses[index].json;\n  if (response.statusCode !== 200 || !Array.isArray(response.body)) throw new Error('Ugyldigt kommentarsvar');\n  if (response.body.length >= 100) throw new Error('Kommentargrænsen er nået; gennemgå opgaven manuelt');\n  const own = response.body.filter(c => c.user?.login === 'zaka23-cyber');\n  const question = own.filter(c => /^<!-- factory-runner:v1 job=[0-9a-f-]{36} status=question -->/.test(String(c.body || ''))).at(-1);\n  if (!question) continue;\n  const answer = own.find(c => c.id > question.id && String(c.body || '').trim() && !String(c.body || '').startsWith('<!-- factory-'));\n  if (answer) out.push({json:{number:issue.number,question_id:question.id,answer_id:answer.id}});\n}\nreturn out;\n"
+      },
+      "position": [
+        900,
+        600
+      ]
+    },
+    {
+      "id": "71f50551-a1d4-525d-9083-93519a87e1f2",
+      "name": "Genlæs ventende opgave",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        1120,
+        600
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "1351136b-063c-5112-bacc-b6ca2b08aa04",
+      "name": "Kontroller genkø",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const states=['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done']; return $input.all().filter(({json:i})=>i.state==='open' && !i.pull_request && i.user?.login==='zaka23-cyber' && i.labels.filter(l=>states.includes(l.name)).map(l=>l.name).join()==='Waiting for you').map(({json:i})=>({json:{number:i.number,labels:[...i.labels.map(l=>l.name).filter(l=>!states.includes(l)),'Approved']}}));"
+      },
+      "position": [
+        1340,
+        600
+      ]
+    },
+    {
+      "id": "90a61469-5f46-5fa9-be6e-1118d0dfa628",
+      "name": "Genkø efter ejerens svar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "PATCH",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({labels:$json.labels}) }}"
+      },
+      "position": [
+        1560,
+        600
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start manuelt": {
+      "main": [
+        [
+          {
+            "node": "Hent resultater",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Læs ventende issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvert minut": {
+      "main": [
+        [
+          {
+            "node": "Hent resultater",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Læs ventende issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent resultater": {
+      "main": [
+        [
+          {
+            "node": "Afsluttede jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Afsluttede jobs": {
+      "main": [
+        [
+          {
+            "node": "Læs resultatets opgave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs resultatets opgave": {
+      "main": [
+        [
+          {
+            "node": "Læs resultatets kommentarer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs resultatets kommentarer": {
+      "main": [
+        [
+          {
+            "node": "Planlæg resultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planlæg resultat": {
+      "main": [
+        [
+          {
+            "node": "Spring resultat over?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spring resultat over?": {
+      "main": [
+        [
+          {
+            "node": "Kvitter resultat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Er resultatet done?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Er resultatet done?": {
+      "main": [
+        [
+          {
+            "node": "Opret eller find PR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ny resultatkommentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opret eller find PR": {
+      "main": [
+        [
+          {
+            "node": "Læs før resultatstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ny resultatkommentar?": {
+      "main": [
+        [
+          {
+            "node": "Skriv resultatkommentar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Læs før resultatstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv resultatkommentar": {
+      "main": [
+        [
+          {
+            "node": "Læs før resultatstatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs før resultatstatus": {
+      "main": [
+        [
+          {
+            "node": "Bevar menneskets beslutning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bevar menneskets beslutning": {
+      "main": [
+        [
+          {
+            "node": "Skriv resultatstatus?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv resultatstatus?": {
+      "main": [
+        [
+          {
+            "node": "Sæt resultatstatus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kvitter resultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt resultatstatus": {
+      "main": [
+        [
+          {
+            "node": "Kvitter resultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs ventende issues": {
+      "main": [
+        [
+          {
+            "node": "Ventende opgaver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ventende opgaver": {
+      "main": [
+        [
+          {
+            "node": "Læs spørgsmål og svar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs spørgsmål og svar": {
+      "main": [
+        [
+          {
+            "node": "Find ejerens svar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find ejerens svar": {
+      "main": [
+        [
+          {
+            "node": "Genlæs ventende opgave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Genlæs ventende opgave": {
+      "main": [
+        [
+          {
+            "node": "Kontroller genkø",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontroller genkø": {
+      "main": [
+        [
+          {
+            "node": "Genkø efter ejerens svar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 90
+  },
+  "pinData": {},
+  "tags": []
+}
