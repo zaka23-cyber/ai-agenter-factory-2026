@@ -1,0 +1,30 @@
+{
+  "observation_source": "n8n execution view, public GitHub metadata and local runner job state",
+  "date": "2026-12-07",
+  "timezone": "Europe/Copenhagen",
+  "start": {
+    "workflow_id": "Factory2026Start02",
+    "execution_id": 392,
+    "trigger": "Hvert minut",
+    "local_start_time": "22:18:02",
+    "status": "Succeeded",
+    "duration_ms": 3991,
+    "last_node": "Start i baggrunden",
+    "output_items": 1
+  },
+  "collection": {
+    "workflow_id": "Factory2026Results04",
+    "execution_id": 397,
+    "trigger": "Hvert minut",
+    "local_start_time": "22:19:29",
+    "status": "Succeeded",
+    "duration_ms": 7611
+  },
+  "issue_number": 7,
+  "issue_state": "open",
+  "issue_labels": ["Your QA"],
+  "job_acknowledged": true,
+  "pull_request": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/9",
+  "pull_request_base": "issue-6",
+  "merged": false
+}

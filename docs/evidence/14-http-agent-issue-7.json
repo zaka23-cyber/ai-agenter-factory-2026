@@ -1,0 +1,25 @@
+{
+  "job_id": "51ffea28-35b4-401e-b5d0-27868967c765",
+  "number": 7,
+  "state": "done",
+  "reserved_at": "2026-12-07T21:18:03.623104+00:00",
+  "started_at": "2026-12-07T21:18:06.084224+00:00",
+  "stopped_at": "2026-12-07T21:18:45.607373+00:00",
+  "model": "gpt-6.2-sol",
+  "trigger": "n8n Schedule Trigger over HTTP",
+  "approval_comment": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/7#issuecomment-7496394039",
+  "result": {
+    "status": "done",
+    "summary": "Vejledningen dækker start af HTTP-runneren, Docker-adressen, optaget runner, private logs og de tre resultatstatusser. Den forklarer også, at merge kræver brugerens gennemgang. Kun den nye vejledning er tilføjet.",
+    "tests": [
+      "Kontrollerede de tre nævnte projektfiler og bekræftede logplaceringerne i kildekoden.",
+      "Kørte den lokale workflowkontrol. Alle 12 resultat- og svarkontroller bestod."
+    ],
+    "questions": [],
+    "files_changed": [
+      "docs/06-http-fejlfinding.md"
+    ],
+    "branch": "issue-7",
+    "base_ref": "issue-6"
+  }
+}

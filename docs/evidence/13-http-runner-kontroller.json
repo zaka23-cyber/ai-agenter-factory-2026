@@ -1,0 +1,13 @@
+{
+  "kind": "local_contract_tests",
+  "real_factory_tasks": false,
+  "python_runner_tests": 16,
+  "javascript_result_and_answer_checks": 12,
+  "existing_checks": 31,
+  "total_checks": 59,
+  "workflow_graphs_checked": 2,
+  "docker_to_host_health_status": 200,
+  "docker_to_host_address": "http://host.docker.internal:8765",
+  "authenticated_result_collection_status": "success",
+  "timeout_test": "Real local process and its child stopped with a shortened 0.4-second deadline; no 30-minute wait was performed."
+}

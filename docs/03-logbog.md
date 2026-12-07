@@ -96,3 +96,18 @@ Brugeren bad om kodeagenten og godkendte merge af PR 2 efter gennemgang. PR'en b
 Tidsplanerne blev også kontrolleret i n8n's browservisning: startworkflowets kørsel 99 kl. 18:24:56 og PR-sporingens kørsel 97 kl. 18:24:40 dansk tid lykkedes. Begge begyndte med `Hvert andet minut` og sluttede uden ændringer, da der ikke var nyt arbejde. Se [observationerne](evidence/12-planlagte-koersler.json).
 
 Der er nu et faktisk Basic A-forløb frem til kodegennemgang. Opgave 3 afventer brugerens gennemgang og merge af PR 5, før den bliver `Done`. Opgave 4 beskriver den manuelle opsætning af startscript og startworkflow; den tæller ikke som endnu en agentopgave. Kravet om mindst fem opgaver er stadig ikke opfyldt. Basic B's HTTP-runner er ikke bygget.
+
+## 7. december 2026: HTTP-runner til Basic B
+
+Brugeren bad om HTTP-runneren. Eksamenssidens krav til asynkron start, spørgsmål, genkø, PR og 30 minutters stop blev læst igen. PR 5 er fortsat åben; den blev ikke merged for at få et udgangspunkt. Runneren blev i stedet bygget på issue-6 med PR 5's branch som base og afleveret i PR 8.
+
+- Python-standardbiblioteket bruges til en lokal HTTP-tjeneste. Reservation, start, resultat og kvittering gemmes privat. Én reservation eller et ubehandlet resultat spærrer køen.
+- 16 Python-kontraktprøver og 12 JavaScript-kontroller bestod sammen med de 31 eksisterende kontroller. Spørgsmål, ejerens svar, fejl, genstart og timeout blev afprøvet med fixtures. Processtop blev afprøvet med en forkortet frist og et rigtigt lokalt procesbarn.
+- Den første startprøve afslørede, at Path.open ikke accepterer opener. Startscriptet blev rettet til open før brug. Docker-n8n kunne derefter nå tjenesten på host.docker.internal.
+- En separat Header Auth-credential blev importeret til n8n uden at vise eller offentliggøre HTTP-nøglen. GitHub-tokenet blev ikke læst, eksporteret eller ændret. n8n anmoder runneren om PR-oprettelse med det eksisterende gh-login.
+- Factory 02 blev skiftet fra manuel start til HTTP-varianten med samme workflow-id. Factory 04 blev tilføjet. Første manuelle resultatprøve lykkedes uden jobs; begge nye tidsplaner blev derefter publiceret med ét minuts interval.
+- Brugeren godkendte konkret prøveopgave 7: en kort vejledning i én ny Markdown-fil. Godkendelsen blev registreret på issuet, som blev sat til Approved.
+- Planlagt startkørsel 392 kl. 22:18:02 dansk tid startede runneren og afsluttede efter 3,991 sekunder. Codex kørte reelt cirka 40 sekunder med gpt-6.2-sol, leverede kun den godkendte fil og rapporterede de 12 lokale workflowkontroller som bestået.
+- Planlagt resultatkørsel 397 kl. 22:19:29 oprettede PR 9, satte issue 7 til Your QA og kvitterede jobbet. Kørslen lykkedes på 7,611 sekunder. Operatøren gennemgik den nye fil og kontrollerede, at diffen kun omfattede den.
+
+[Basic B-guiden](05-http-runner.md) samler arkitekturen og [evidens 13–15](evidence/15-http-n8n-forloeb.json). Der er nu en rigtig automatisk opgave frem til kodegennemgang. Prøveopgaven og runneren er ikke merged. Der er ikke fem færdige opgaver, og der er endnu ingen valgt og bygget app-case. Advanced mangler fortsat containerisolering og runnerens uafhængige testkørsel.
