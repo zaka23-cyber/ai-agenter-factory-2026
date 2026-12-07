@@ -93,4 +93,6 @@ Brugeren bad om kodeagenten og godkendte merge af PR 2 efter gennemgang. PR'en b
 - Operatøren åbnede PR 5. En rigtig n8n-kørsel med den nye PR-sporing satte opgave 3 fra `Building` til `Your QA`. Samme kørsel satte opgave 1 til `Done`, fordi PR 2 var merged efter brugerens godkendelse.
 - Gentagen PR-sporing gav ingen nye labelopdateringer. Startworkflowet og PR-sporingen er publiceret med polling hvert andet minut.
 
+Tidsplanerne blev også kontrolleret i n8n's browservisning: startworkflowets kørsel 99 kl. 18:24:56 og PR-sporingens kørsel 97 kl. 18:24:40 dansk tid lykkedes. Begge begyndte med `Hvert andet minut` og sluttede uden ændringer, da der ikke var nyt arbejde. Se [observationerne](evidence/12-planlagte-koersler.json).
+
 Der er nu et faktisk Basic A-forløb frem til kodegennemgang. Opgave 3 afventer brugerens gennemgang og merge af PR 5, før den bliver `Done`. Opgave 4 beskriver den manuelle opsætning af startscript og startworkflow; den tæller ikke som endnu en agentopgave. Kravet om mindst fem opgaver er stadig ikke opfyldt. Basic B's HTTP-runner er ikke bygget.

@@ -1,0 +1,27 @@
+{
+  "observation_source": "n8n execution view in browser",
+  "date": "2026-12-07",
+  "timezone": "Europe/Copenhagen",
+  "executions": [
+    {
+      "workflow_id": "Factory2026Start02",
+      "execution_id": 99,
+      "local_start_time": "18:24:56",
+      "status": "Succeeded",
+      "duration_ms": 670,
+      "published": true,
+      "executed_nodes": ["Hvert andet minut", "Læs køen", "Vælg godkendt opgave"],
+      "last_node_output_items": 0
+    },
+    {
+      "workflow_id": "Factory2026PR03",
+      "execution_id": 97,
+      "local_start_time": "18:24:40",
+      "status": "Succeeded",
+      "duration_ms": 1116,
+      "published": true,
+      "executed_nodes": ["Hvert andet minut", "Læs pull requests", "Læs issues", "Find statusskift"],
+      "last_node_output_items": 0
+    }
+  ]
+}

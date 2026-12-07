@@ -55,6 +55,8 @@ Codex afsluttede efter cirka 95 sekunder med `done` og uden spørgsmål. Den lev
 
 Efter import af PR-sporingen satte en rigtig n8n-kørsel issue 3 til `Your QA`. Den genkendte samtidig den godkendte merge af PR 2 og satte issue 1 til `Done`. Opgave 3 merges først efter brugerens gennemgang. Se det [faktiske agentresultat](evidence/09-kodeagent-issue-3.json) og [GitHub-prøven](evidence/10-pr-sporing-live.json).
 
+Begge nye workflows er publiceret. [Planlagte kørsler](evidence/12-planlagte-koersler.json) blev observeret i n8n med succes og nul ændringer, da der ikke var nyt arbejde.
+
 ## Kilder
 
 - [Codex: non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
