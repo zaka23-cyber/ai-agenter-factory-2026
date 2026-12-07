@@ -1,0 +1,57 @@
+{
+  "input_key": "c6644643-1201",
+  "specification": {
+    "formaal": "Brugeren (zaka23-cyber) får et n8n-workflow, der automatisk omskriver rå idéer til strukturerede specifikationer og poster dem som GitHub-kommentarer, så brugeren kan gennemgå og godkende dem uden manuelt arbejde.",
+    "aendring": "Byg et n8n-workflow med følgende trin: (1) Poll GitHub-issues med label `Ideas` i repository `zaka23-cyber/ai-agenter-factory-2026`. (2) Filtrer så kun issues oprettet af `zaka23-cyber` behandles, og undgå genpræcisering uden nyt brugerinput. (3) Send issue-tekst og eventuelle nye brugerkommentarer til Claude Sonnet via Anthropic-credential med en systemprompt baseret på `templates/specifikation.md`. (4) Valider AI-svaret som JSON og formater det som Markdown-kommentar med fast præfiks og inputnøgle. (5) Post kommentaren på issuet via GitHub-skriveadgang. (6) Sæt label `Ready for approval` på issuet. Nye brugerkommentarer (ikke AI-kommentarer) kan udløse en ny kørsel.",
+    "afgraensning": [
+      "Workflowet starter ingen kodeagent og merger ingen pull requests.",
+      "Gælder kun repository zaka23-cyber/ai-agenter-factory-2026.",
+      "Kun brugeren godkender og sætter label Approved – ikke workflowet.",
+      "AI-kommentarer med det faste præfiks udløser ikke ny præcisering.",
+      "Workflowet behandler højst én opgave pr. kørsel."
+    ],
+    "afhaengigheder": [
+      "GitHub-skriveadgang konfigureret som credential i n8n.",
+      "Anthropic-credential med adgang til Claude Sonnet er tilgængelig i n8n.",
+      "templates/specifikation.md er gennemgået og godkendt af brugeren inden prompten skrives.",
+      "Labels Ideas og Ready for approval eksisterer i repository."
+    ],
+    "acceptkriterier": [
+      "Et issue med label Ideas og forfatter zaka23-cyber udløser præcisering og får en AI-kommentar med det faste præfiks.",
+      "Kommentaren indeholder alle sektioner fra specifikationsskabelonen som læsbar Markdown.",
+      "Issuet får label Ready for approval efter kommentaren er postet.",
+      "Et issue uden nyt brugerinput siden sidste AI-kommentar behandles ikke igen ved næste poll.",
+      "En ny brugerkommentar på issuet udløser en ny præcisering med opdateret AI-kommentar.",
+      "AI-kommentarer fra workflowet udløser ikke selv en ny kørsel."
+    ],
+    "spoergsmaal": [
+      "Skal workflowet polle på et fast interval (fx hvert 5. minut), eller udløses det via en GitHub webhook?",
+      "Hvordan afgøres det, om der er 'nyt brugerinput' siden sidste AI-kommentar – baseret på kommentarens tidsstempel, en bestemt label eller noget andet?",
+      "Skal workflowet håndtere issues med flere åbne spørgsmål fra AI'en anderledes end issues, der er klar til godkendelse?"
+    ],
+    "testforslag": [
+      "Opret et testissue med label Ideas og forfatter zaka23-cyber, kør workflowet manuelt og verificér, at en korrekt formateret AI-kommentar og label Ready for approval er sat.",
+      "Kør workflowet igen uden ny brugerkommentar og verificér, at issuet ikke behandles igen.",
+      "Tilføj en brugerkommentar på testissuet, kør workflowet og verificér, at en ny AI-kommentar postes med opdateret indhold.",
+      "Opret et issue med en anden forfatter end zaka23-cyber og verificér, at workflowet ignorerer det."
+    ]
+  },
+  "comment_body": "<!-- factory-refinement:v1 input=c6644643-1201 -->\n\n## Forslag til specifikation\n\n> AI-forslag til din gennemgang. Opgaven er ikke godkendt, og de foreslåede tests er ikke udført.\n\n### Formål\n\nBrugeren (zaka23-cyber) får et n8n-workflow, der automatisk omskriver rå idéer til strukturerede specifikationer og poster dem som GitHub-kommentarer, så brugeren kan gennemgå og godkende dem uden manuelt arbejde.\n\n### Det skal bygges\n\nByg et n8n-workflow med følgende trin: (1) Poll GitHub-issues med label `Ideas` i repository `zaka23-cyber/ai-agenter-factory-2026`. (2) Filtrer så kun issues oprettet af `zaka23-cyber` behandles, og undgå genpræcisering uden nyt brugerinput. (3) Send issue-tekst og eventuelle nye brugerkommentarer til Claude Sonnet via Anthropic-credential med en systemprompt baseret på `templates/specifikation.md`. (4) Valider AI-svaret som JSON og formater det som Markdown-kommentar med fast præfiks og inputnøgle. (5) Post kommentaren på issuet via GitHub-skriveadgang. (6) Sæt label `Ready for approval` på issuet. Nye brugerkommentarer (ikke AI-kommentarer) kan udløse en ny kørsel.\n\n### Afgrænsning\n\n- Workflowet starter ingen kodeagent og merger ingen pull requests.\n- Gælder kun repository zaka23-cyber/ai-agenter-factory-2026.\n- Kun brugeren godkender og sætter label Approved – ikke workflowet.\n- AI-kommentarer med det faste præfiks udløser ikke ny præcisering.\n- Workflowet behandler højst én opgave pr. kørsel.\n\n### Afhængigheder\n\n- GitHub-skriveadgang konfigureret som credential i n8n.\n- Anthropic-credential med adgang til Claude Sonnet er tilgængelig i n8n.\n- templates/specifikation.md er gennemgået og godkendt af brugeren inden prompten skrives.\n- Labels Ideas og Ready for approval eksisterer i repository.\n\n### Acceptkriterier\n\n- Et issue med label Ideas og forfatter zaka23-cyber udløser præcisering og får en AI-kommentar med det faste præfiks.\n- Kommentaren indeholder alle sektioner fra specifikationsskabelonen som læsbar Markdown.\n- Issuet får label Ready for approval efter kommentaren er postet.\n- Et issue uden nyt brugerinput siden sidste AI-kommentar behandles ikke igen ved næste poll.\n- En ny brugerkommentar på issuet udløser en ny præcisering med opdateret AI-kommentar.\n- AI-kommentarer fra workflowet udløser ikke selv en ny kørsel.\n\n### Åbne spørgsmål\n\n- Skal workflowet polle på et fast interval (fx hvert 5. minut), eller udløses det via en GitHub webhook?\n- Hvordan afgøres det, om der er 'nyt brugerinput' siden sidste AI-kommentar – baseret på kommentarens tidsstempel, en bestemt label eller noget andet?\n- Skal workflowet håndtere issues med flere åbne spørgsmål fra AI'en anderledes end issues, der er klar til godkendelse?\n\n### Forslag til afprøvning\n\n- Opret et testissue med label Ideas og forfatter zaka23-cyber, kør workflowet manuelt og verificér, at en korrekt formateret AI-kommentar og label Ready for approval er sat.\n- Kør workflowet igen uden ny brugerkommentar og verificér, at issuet ikke behandles igen.\n- Tilføj en brugerkommentar på testissuet, kør workflowet og verificér, at en ny AI-kommentar postes med opdateret indhold.\n- Opret et issue med en anden forfatter end zaka23-cyber og verificér, at workflowet ignorerer det.\n\n---\n\nSvar i en kommentar for at præcisere forslaget. Kun du godkender en ny specifikation ved at erstatte statuslabelen med `Approved`.",
+  "preview_only": true,
+  "github_writes_performed": false,
+  "note": "AI-forslag; ingen labels eller kommentarer er ændret.",
+  "issue_number": 1,
+  "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1",
+  "model": "claude-sonnet-4-6",
+  "execution_status": "success",
+  "started_at": "2026-12-07T16:31:38.378Z",
+  "stopped_at": "2026-12-07T16:31:59.832Z",
+  "ai_node_runs": 1,
+  "reported_token_usage": [
+    {
+      "completionTokens": 1057,
+      "promptTokens": 1382,
+      "totalTokens": 2439
+    }
+  ]
+}

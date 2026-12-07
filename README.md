@@ -2,7 +2,7 @@
 
 Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præciseret af AI, udført af en kodeagent og afleveret som pull requests til min gennemgang.
 
-**Status: n8n kører, GitHub-repositoryet er oprettet, og forbindelsestesten er bestået. Basic A, Basic B og Advanced er endnu ikke gennemført.**
+**Status: n8n kører, GitHub-forbindelsestesten og en rigtig AI-forhåndsvisning er bestået. GitHub-skriveadgang afventer brugerens token. Basic A, Basic B og Advanced er endnu ikke gennemført.**
 
 ## Start her
 
@@ -10,6 +10,7 @@ Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præci
 - [Repository](https://github.com/zaka23-cyber/ai-agenter-factory-2026)
 - [Opgaver](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues)
 - [Trinvis opsætning](docs/01-opsaetning.md)
+- [Første AI-workflow og GitHub-forbindelse](docs/02-ai-praecisering.md)
 - [Plan for eksamen](START-HER.md)
 - [Faktiske resultater og logbog](docs/03-logbog.md)
 
@@ -19,7 +20,7 @@ Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præci
 
 Testen er importeret i n8n og kørt med n8n's Server CLI den 7. december 2026. [Det faktiske kontrolresultat](docs/evidence/00-forbindelsestest.json) viser `setup_verified: true` og ti verificerede labels.
 
-Workflows, der senere ændrer issues og opretter pull requests, skal have en separat GitHub-credential i n8n. Den er endnu ikke konfigureret til dette projekt.
+`workflows/01-ai-praecisering.json` er bygget med et AI-trin og en særskilt skrivegren. GitHub-credentialen **Factory - GitHub eksamensrepo** har endnu intet token. Workflowet er derfor i forhåndsvisning med tidsplanen deaktiveret. Se [guiden til AI-præcisering](docs/02-ai-praecisering.md).
 
 [Første planlagte opgave: AI-præcisering i n8n](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1) ligger i `Ideas`.
 
@@ -30,10 +31,11 @@ Workflows, der senere ændrer issues og opretter pull requests, skal have en sep
 | `workflows/` | n8n-workflows som JSON |
 | `runner/` | Den kommende runner til Basic B |
 | `app/` | Den kommende testcase; case er endnu ikke valgt |
-| `prompts/` | Den kommende AI-prompt til præcisering |
+| `prompts/` | AI-prompten til præcisering |
 | `templates/` | Udkast til specifikationsskabelon |
 | `config/` | Projektindstillinger og labels uden credentials |
 | `scripts/` | Start og kontrol af opsætningen |
+| `workflow-code/` | Gennemgåelige kodekontroller indlejret i AI-workflowet |
 | `docs/` | Opsætning, logbog og evaluering |
 
 Kun jeg godkender nye opgavespecifikationer og gennemgår ændringer før merge. Kodeagenten må ikke sætte `Approved` eller merge sine egne ændringer. Det planlagte Basic B-flow genkøer en opgave efter mit svar på et agentspørgsmål, som opgavebeskrivelsen angiver.

@@ -1,0 +1,11 @@
+const task = $('Vælg én opgave').first().json;
+const issue = $input.first().json;
+const stateNames = ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];
+const labels = (issue.labels || []).map(label => label.name);
+const states = labels.filter(label => stateNames.includes(label));
+if (issue.number !== task.issue.number || issue.user?.login !== task.config.allowed_author || issue.state !== 'open' || issue.pull_request) throw new Error('Opgaven er ikke længere en tilladt, åben opgave');
+if (states.length !== 1 || !['Ideas', 'Refining', 'Ready for approval'].includes(states[0])) throw new Error('Brugerens statusvalg respekteres; workflowet må ikke overskrive denne tilstand');
+if (issue.title !== task.issue.title || String(issue.body || '') !== String(task.issue.body || '') || issue.comments !== task.issue.comments) throw new Error('Opgaven eller kommentarerne blev ændret under kørslen; genkø efter gennemgang');
+let output = task;
+if (task.action === 'refine') output = $('Valider AI-forslag').first().json;
+return [{ json: { ...output, ready_labels: [...labels.filter(label => !stateNames.includes(label)), 'Ready for approval'] } }];

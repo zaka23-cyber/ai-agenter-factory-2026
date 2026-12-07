@@ -1,3 +1,3 @@
 # AI-trinnets prompt
 
-Endnu ikke skrevet eller afprøvet. Næste etape er at udforme en prompt, som omsætter en idé til den faste specifikationsskabelon og stiller spørgsmål ved uklarheder. Den studerende skal kunne begrunde promptens valg og vise et faktisk output.
+[refinement.md](refinement.md) er promptudkastet til Factory 01. Det omsætter en idé og brugerkommentarer til den faste specifikationsskabelon. Den er afprøvet med et rigtigt modelkald; første resultat og forbedringer dokumenteres i projektets logbog. Den studerende skal gennemgå, tilpasse og kunne begrunde promptens valg.

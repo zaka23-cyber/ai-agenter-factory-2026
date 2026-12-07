@@ -1,0 +1,47 @@
+{
+  "input_key": "85196bb2-1166",
+  "specification": {
+    "formaal": "Fabriksejeren (zaka23-cyber) skal hurtigt kunne omsætte løse idéer til præcise specifikationer uden at gøre det manuelt – AI'en i n8n overtager det første præciseringsarbejde og stiller spørgsmål, når noget er uklart.",
+    "aendring": "Byg et n8n-workflow der: (1) poller GitHub-issues med label 'Ideas' i dette repository, (2) sender idéens indhold til et AI-trin der følger skabelonen i templates/specifikation.md og producerer et JSON-svar, (3) poster svaret som en kommentar på issuet, (4) flytter issuet til projektstatus 'Ready for approval', og (5) ved ny kommentar fra zaka23-cyber på et 'Ready for approval'-issue kører præciseringen igen med den nye kommentar som ekstra kontekst. Kun zaka23-cyber må manuelt flytte et issue til 'Approved'.",
+    "afgraensning": [
+      "Workflowet starter ingen kodeagent og merger ingen ændringer",
+      "Gælder kun dette repository og issues oprettet af zaka23-cyber",
+      "Workflowet må ikke behandle et issue igen ved polling, medmindre der er kommet ny kommentar fra zaka23-cyber siden sidste kørsel",
+      "Statusflytning til 'Approved' sker udelukkende manuelt af zaka23-cyber – workflowet gør det ikke",
+      "Valg af konkret AI-model og opsætning af GitHub-credential i n8n ligger uden for selve workflowet og skal afklares separat"
+    ],
+    "afhaengigheder": [
+      "GitHub-skrivecredential skal være oprettet og tilgængeligt i n8n, så workflowet kan læse issues og skrive kommentarer",
+      "templates/specifikation.md skal gennemgås og godkendes af zaka23-cyber, inden prompten låses fast",
+      "En AI-model skal vælges og afprøves i n8n-miljøet, inden workflowet sættes i produktion",
+      "GitHub-projektet skal have statuskolonnerne 'Ideas', 'Ready for approval' og 'Approved' oprettet"
+    ],
+    "acceptkriterier": [
+      "Et issue med label 'Ideas' fra zaka23-cyber udløser automatisk en kommentar med et struktureret JSON-svar der følger skabelonen i templates/specifikation.md",
+      "Issuet flyttes til 'Ready for approval' umiddelbart efter kommentaren er postet",
+      "Workflowet poster ikke en ny kommentar ved næste polling, hvis der ikke er kommet ny kommentar fra zaka23-cyber siden sidst",
+      "En ny kommentar fra zaka23-cyber på et 'Ready for approval'-issue udløser en opdateret præcisering som ny kommentar på samme issue",
+      "Workflowet behandler ikke issues fra andre brugere end zaka23-cyber",
+      "Statusflytning til 'Approved' sker ikke automatisk – den forbliver i 'Ready for approval' indtil zaka23-cyber handler manuelt"
+    ],
+    "spoergsmaal": [
+      "Skal workflowet skelne mellem zaka23-cyberes egne kommentarer og AI'ens kommentarer for at undgå at AI-kommentarer selv udløser en ny kørsel – og hvordan markeres AI-kommentarer bedst (fx fast præfiks eller bot-label)?",
+      "Skal der være en grænse for, hvor mange gange et issue kan præciseres, inden det fx eskaleres eller lukkes?",
+      "Skal templates/specifikation.md bruges som direkte prompt-tekst, eller er den en reference-skabelon som AI'en skal følge strukturelt?"
+    ],
+    "testforslag": [
+      "Opret et testissue med label 'Ideas' fra zaka23-cyber og verificér at workflowet inden for næste polling-interval poster en kommentar med gyldigt JSON der matcher skabelonens felter",
+      "Kør polling igen uden ny kommentar og verificér at der ikke postes en ekstra kommentar på issuet",
+      "Tilføj en opfølgningskommentar fra zaka23-cyber på et 'Ready for approval'-issue og verificér at workflowet poster en opdateret præcisering",
+      "Opret et issue fra en anden GitHub-bruger med label 'Ideas' og verificér at workflowet ignorerer det",
+      "Verificér manuelt at issuet ikke flyttes til 'Approved' af workflowet under nogen omstændighed"
+    ]
+  },
+  "comment_body": "<!-- factory-refinement:v1 input=85196bb2-1166 -->\n\n## Forslag til specifikation\n\n> AI-forslag til din gennemgang. Opgaven er ikke godkendt, og de foreslåede tests er ikke udført.\n\n### Formål\n\nFabriksejeren (zaka23-cyber) skal hurtigt kunne omsætte løse idéer til præcise specifikationer uden at gøre det manuelt – AI'en i n8n overtager det første præciseringsarbejde og stiller spørgsmål, når noget er uklart.\n\n### Det skal bygges\n\nByg et n8n-workflow der: (1) poller GitHub-issues med label 'Ideas' i dette repository, (2) sender idéens indhold til et AI-trin der følger skabelonen i templates/specifikation.md og producerer et JSON-svar, (3) poster svaret som en kommentar på issuet, (4) flytter issuet til projektstatus 'Ready for approval', og (5) ved ny kommentar fra zaka23-cyber på et 'Ready for approval'-issue kører præciseringen igen med den nye kommentar som ekstra kontekst. Kun zaka23-cyber må manuelt flytte et issue til 'Approved'.\n\n### Afgrænsning\n\n- Workflowet starter ingen kodeagent og merger ingen ændringer\n- Gælder kun dette repository og issues oprettet af zaka23-cyber\n- Workflowet må ikke behandle et issue igen ved polling, medmindre der er kommet ny kommentar fra zaka23-cyber siden sidste kørsel\n- Statusflytning til 'Approved' sker udelukkende manuelt af zaka23-cyber – workflowet gør det ikke\n- Valg af konkret AI-model og opsætning af GitHub-credential i n8n ligger uden for selve workflowet og skal afklares separat\n\n### Afhængigheder\n\n- GitHub-skrivecredential skal være oprettet og tilgængeligt i n8n, så workflowet kan læse issues og skrive kommentarer\n- templates/specifikation.md skal gennemgås og godkendes af zaka23-cyber, inden prompten låses fast\n- En AI-model skal vælges og afprøves i n8n-miljøet, inden workflowet sættes i produktion\n- GitHub-projektet skal have statuskolonnerne 'Ideas', 'Ready for approval' og 'Approved' oprettet\n\n### Acceptkriterier\n\n- Et issue med label 'Ideas' fra zaka23-cyber udløser automatisk en kommentar med et struktureret JSON-svar der følger skabelonen i templates/specifikation.md\n- Issuet flyttes til 'Ready for approval' umiddelbart efter kommentaren er postet\n- Workflowet poster ikke en ny kommentar ved næste polling, hvis der ikke er kommet ny kommentar fra zaka23-cyber siden sidst\n- En ny kommentar fra zaka23-cyber på et 'Ready for approval'-issue udløser en opdateret præcisering som ny kommentar på samme issue\n- Workflowet behandler ikke issues fra andre brugere end zaka23-cyber\n- Statusflytning til 'Approved' sker ikke automatisk – den forbliver i 'Ready for approval' indtil zaka23-cyber handler manuelt\n\n### Åbne spørgsmål\n\n- Skal workflowet skelne mellem zaka23-cyberes egne kommentarer og AI'ens kommentarer for at undgå at AI-kommentarer selv udløser en ny kørsel – og hvordan markeres AI-kommentarer bedst (fx fast præfiks eller bot-label)?\n- Skal der være en grænse for, hvor mange gange et issue kan præciseres, inden det fx eskaleres eller lukkes?\n- Skal templates/specifikation.md bruges som direkte prompt-tekst, eller er den en reference-skabelon som AI'en skal følge strukturelt?\n\n### Forslag til afprøvning\n\n- Opret et testissue med label 'Ideas' fra zaka23-cyber og verificér at workflowet inden for næste polling-interval poster en kommentar med gyldigt JSON der matcher skabelonens felter\n- Kør polling igen uden ny kommentar og verificér at der ikke postes en ekstra kommentar på issuet\n- Tilføj en opfølgningskommentar fra zaka23-cyber på et 'Ready for approval'-issue og verificér at workflowet poster en opdateret præcisering\n- Opret et issue fra en anden GitHub-bruger med label 'Ideas' og verificér at workflowet ignorerer det\n- Verificér manuelt at issuet ikke flyttes til 'Approved' af workflowet under nogen omstændighed\n\n---\n\nSvar i en kommentar for at præcisere forslaget. Kun du godkender en ny specifikation ved at erstatte statuslabelen med `Approved`.",
+  "preview_only": true,
+  "github_writes_performed": false,
+  "note": "AI-forslag; ingen labels eller kommentarer er ændret.",
+  "issue_number": 1,
+  "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1",
+  "model": "claude-sonnet-4-6"
+}
