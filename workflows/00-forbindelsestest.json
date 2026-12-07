@@ -1,0 +1,132 @@
+{
+  "id": "Factory2026Test00",
+  "name": "Factory 00 - GitHub forbindelsestest",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f58f8d3d-5c85-4c4a-8951-ca15e9cec364",
+      "name": "Start test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e747425-b968-4e7b-b4cc-a0282f81831a",
+      "name": "Læs repository",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/labels?per_page=100",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4d598a00-4ed3-4432-9d0b-36e898ce2df8",
+      "name": "Læs labels",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const repository = $('Læs repository').first().json;\nconst labels = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]);\nconst expected = [\"Ideas\", \"Refining\", \"Ready for approval\", \"Approved\", \"Building\", \"Waiting for you\", \"Stuck\", \"Your QA\", \"Done\", \"Flagged\"];\nconst names = new Set(labels.map(label => label.name));\nconst missing = expected.filter(name => !names.has(name));\nif (repository.full_name !== 'zaka23-cyber/ai-agenter-factory-2026') throw new Error('Forkert repository');\nif (repository.private || !repository.has_issues || repository.default_branch !== 'main') throw new Error('Kontroller synlighed, issues og standardbranch');\nif (missing.length) throw new Error('Manglende labels: ' + missing.join(', '));\nreturn [{ json: {\n  setup_verified: true,\n  repository: repository.full_name,\n  repository_url: repository.html_url,\n  public_repository: !repository.private,\n  issues_enabled: repository.has_issues,\n  default_branch: repository.default_branch,\n  verified_labels: expected,\n  verified_label_count: expected.length,\n  checked_at: new Date().toISOString(),\n  scope: 'Kun læseadgang testet. AI-trin, GitHub-skriveadgang og runner er endnu ikke bygget.'\n} }];"
+      },
+      "id": "e92a6de3-e97c-4a23-b2b8-5df30628e7ee",
+      "name": "Kontroller opsætning",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Factory 00: Forbindelsestest\nStart med Execute workflow.\n\nLæser det offentlige repository og kontrollerer projektets labels. Kræver ingen token og ændrer intet på GitHub.\n\nDette er opsætning; selve fabrikken bygges i næste etape.",
+        "height": 230,
+        "width": 970
+      },
+      "id": "2b94824b-7187-4bd2-b74c-ec50d7b93e43",
+      "name": "Om testen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -20
+      ]
+    }
+  ],
+  "connections": {
+    "Start test": {
+      "main": [
+        [
+          {
+            "node": "Læs repository",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs repository": {
+      "main": [
+        [
+          {
+            "node": "Læs labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs labels": {
+      "main": [
+        [
+          {
+            "node": "Kontroller opsætning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

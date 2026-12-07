@@ -1,0 +1,12 @@
+[
+  {"name": "Ideas", "color": "FBCA04", "description": "En rå idé skrevet af brugeren; afventer præcisering."},
+  {"name": "Refining", "color": "D4C5F9", "description": "AI-trinnet præciserer opgaven og stiller spørgsmål."},
+  {"name": "Ready for approval", "color": "FEF2C0", "description": "Specifikationen afventer brugerens gennemgang og godkendelse."},
+  {"name": "Approved", "color": "F9D0C4", "description": "Brugeren har godkendt opgaven; den venter i byggekøen."},
+  {"name": "Building", "color": "7057FF", "description": "Kodeagenten arbejder på en separat branch."},
+  {"name": "Waiting for you", "color": "D93F0B", "description": "Agenten har stillet et spørgsmål og afventer brugerens svar."},
+  {"name": "Stuck", "color": "B60205", "description": "Kørslen fejlede eller overskred 30 minutter; kræver brugerens valg."},
+  {"name": "Your QA", "color": "FF9F1C", "description": "En pull request afventer brugerens gennemgang og afprøvning."},
+  {"name": "Done", "color": "0E8A16", "description": "Pull requesten er merged, eller issuet er lukket."},
+  {"name": "Flagged", "color": "E99695", "description": "Ekstra advarsel i advanced ved ændringer af eksisterende tests eller .github/."}
+]

@@ -1,0 +1,10 @@
+{
+  "owner": "zaka23-cyber",
+  "repository": "ai-agenter-factory-2026",
+  "allowed_issue_author": "zaka23-cyber",
+  "default_branch": "main",
+  "branch_pattern": "issue-{number}",
+  "max_concurrent_builds": 1,
+  "build_timeout_minutes": 30,
+  "note": "Konfiguration til den kommende fabrik. Håndhævelse er endnu ikke implementeret."
+}

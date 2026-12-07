@@ -1,0 +1,22 @@
+name: Idé til fabrikken
+description: En opgave, som AI-trinnet senere skal præcisere.
+title: "Idé: "
+labels: [Ideas]
+body:
+  - type: textarea
+    id: ide
+    attributes:
+      label: Hvad skal bygges eller ændres?
+      description: Beskriv kort det ønskede resultat og hvem det hjælper.
+    validations:
+      required: true
+  - type: textarea
+    id: graenser
+    attributes:
+      label: Krav og afgrænsning
+      description: Hvad skal løsningen kunne, og hvad ligger uden for opgaven?
+  - type: textarea
+    id: afhaengigheder
+    attributes:
+      label: Afhængigheder og åbne spørgsmål
+      description: Link til opgaver, der skal være færdige først. Uklarheder er tilladt i Ideas.
