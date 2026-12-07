@@ -1,0 +1,19 @@
+{
+  "stage": "03-gentagen-koersel",
+  "execution_status": "success",
+  "started_at": "2026-12-07T16:54:08.977Z",
+  "stopped_at": "2026-12-07T16:54:10.088Z",
+  "last_node": "Vælg én opgave",
+  "ai_node_runs": 0,
+  "executed_nodes": [
+    "Start manuelt",
+    "Konfiguration",
+    "Læs åbne issues",
+    "Udvælg kandidater",
+    "Læs kommentarer",
+    "Vælg én opgave"
+  ],
+  "verified_github_comment_count_before": 1,
+  "verified_github_comment_count_after": 1,
+  "verified_github_label_after": "Ready for approval"
+}

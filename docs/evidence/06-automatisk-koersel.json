@@ -1,0 +1,23 @@
+{
+  "verification_method": "Observeret i n8n's browservisning og execution-log",
+  "execution_id": "74",
+  "execution_url": "http://localhost:5678/workflow/Factory2026Refine01/executions/74",
+  "displayed_start_time": "2026-12-07 17:56:54 Europe/Copenhagen",
+  "execution_status": "Succeeded",
+  "displayed_duration_seconds": 1.311,
+  "trigger": "Hvert andet minut",
+  "configured_interval_minutes": 2,
+  "executed_nodes": [
+    "Hvert andet minut",
+    "Konfiguration",
+    "Læs åbne issues",
+    "Udvælg kandidater",
+    "Læs kommentarer",
+    "Vælg én opgave"
+  ],
+  "last_node": "Vælg én opgave",
+  "output_items": 0,
+  "ai_node_runs": 0,
+  "workflow_published": true,
+  "note": "En virkelig planlagt kørsel blev observeret. Ingen ændrede input krævede et nyt AI-forslag."
+}

@@ -10,4 +10,5 @@
 - Gem aldrig tokens, adgangskoder, n8n-database eller eksporterede credentials i Git.
 - Beskriv kun faktisk udførte tests som bestået. Hold plan, simulering og rigtig agentkørsel adskilt.
 - Basic B stopper kørsler efter 30 minutter. Fabrikken må kun bygge opgaver skrevet af projektets konfigurerede bruger.
-- Case og AI-model er endnu ikke besluttet. Gør ikke en foreslået quiz-app til et godkendt casevalg.
+- AI-præcisering bruger den eksisterende Anthropic-forbindelse med Claude Sonnet 4.6 og er afprøvet i forhåndsvisning. Case og model til den kommende kodeagent er endnu ikke besluttet. Gør ikke en foreslået quiz-app til et godkendt casevalg.
+- Factory 01 er nu også testet med rigtig GitHub-skrivning og er publiceret med polling hvert andet minut. Undgå overlap mellem manuelle testkørsler og tidsplanen. Den særskilte GitHub-credential er udfyldt; importér aldrig den tidligere tomme credential-plads oven i den.

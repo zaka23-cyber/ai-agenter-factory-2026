@@ -28,3 +28,54 @@ docker exec -e N8N_RUNNERS_BROKER_PORT=5681 n8n n8n execute --id=Factory2026Test
 CLI-kørslen bruger en separat task runner-port, så den kan køre samtidig med n8n-serveren. Ingen token er indsat i workflowet, og ingen GitHub-data ændres af testen.
 
 Der er endnu ingen gennemførte fabriksopgaver, ingen AI-præcisering og ingen runner. GitHub-skriveadgang fra n8n er endnu ikke konfigureret eller afprøvet. Der er ikke valgt en model eller testcase.
+
+## 7. december 2026: første AI-workflow
+
+Brugeren loggede ind i n8n og bad om GitHub-forbindelsen og det første AI-workflow.
+
+- n8n-login blev bekræftet i browseren. Credential-oversigten viste en eksisterende `Anthropic account`; ingen GitHub-credential fandtes til projektet.
+- Arbejdet blev lagt på branch `issue-1`, så kodeændringen kan gennemgås før merge. Det er manuel opbygning af fabrikken, ikke en opgave udført af en færdig fabrik.
+- Der blev oprettet en tom GitHub-credential-plads med server og brugernavn. Tokenfeltet er tomt. GitHub CLI-tokenet er ikke overført til n8n.
+- `Factory 01 - AI præcisering`, ID `Factory2026Refine01`, blev bygget og importeret som et nyt, upubliceret workflow.
+- Workflowet bruger en Basic LLM Chain og Claude Sonnet 4.6 via den eksisterende Anthropic-credential. GitHub-skrivning er slået fra, og tidsplan-triggeren er deaktiveret i den leverede version.
+- 14 lokale adfærdskontroller bestod med `node scripts/verify_refinement.mjs`. De afprøver filtrering, gentagelser, kommentarer, ugyldigt AI-output og respekt for brugerens statusvalg. De er ikke live-tests af GitHub-skrivning.
+- Generering af forhåndsvisning, skriveversion og skriveversion med polling blev kontrolleret. Polling uden skrivning afvises, alle importer forbliver upublicerede, og skriveversionens læsekald bruger den særskilte GitHub-credential. Den lokale og importerede version blev efter kontrollen sat til forhåndsvisning uden tidsplan igen.
+
+### Rigtige AI-prøver
+
+Begge prøver brugte den rigtige tekst fra issue 1 og et rigtigt modelkald i n8n; ingen simuleret model.
+
+1. [Første prøve](evidence/01-ai-preview-v1.json): gyldigt output, men AI'en foreslog fejlagtigt et GitHub Project-board/statuskolonner og stillede spørgsmål om allerede besluttede forhold. Det førte til særskilt projektkontekst i promptens input.
+2. [Forbedret prøve](evidence/01-ai-preview.json): lykkedes med ét AI-trin. GitHub-labels, JSON-validering og Markdown-kommentar indgår nu korrekt. Den rapporterede brug var 1.382 inputtokens og 1.057 outputtokens, i alt 2.439. Kørslen varede cirka 21 sekunder. Den faktiske fakturapris er ikke kontrolleret.
+
+Den anden prøve stillede stadig spørgsmål om polling og inputgenkendelse, hvor implementeringen allerede har valgt en løsning. Strukturel validering sikrer derfor ikke fuld faglig præcision. Forslaget skal gennemgås af brugeren; det er ikke automatisk godkendt.
+
+Efter prøverne blev GitHub-issuet kontrolleret: stadig åbent med `Ideas` og nul kommentarer. Det bekræfter, at forhåndsvisningerne ikke ændrede opgaven.
+
+### Afventer brugerens nøgle
+
+GitHub-skrivegrenen er bygget, men endnu ikke kørt mod GitHub. Brugeren skal oprette et token begrænset til eksamensrepoet med Issues-læse/skriveadgang og indsætte det direkte i n8n. Derefter skal kommentar, labels, gentagen polling og brugerens genpræcisering afprøves, før tidsplanen aktiveres og workflowet publiceres.
+
+Basic A er endnu ikke fuldført. Der er stadig ingen runner og ingen gennemførte byggeopgaver.
+
+## 7. december 2026: GitHub-skrivning og polling afprøvet
+
+Brugeren oprettede nøglen med adgang til eksamensrepoets issues, indsatte den selv i n8n og bad om at fortsætte testen. Browseren viste derefter **Connection tested successfully**. Credentialens HTTP-domæne er begrænset til `api.github.com`.
+
+Vi afprøvede skriveversionen manuelt, mens tidsplanen var slået fra:
+
+- **Første skriveprøve:** n8n satte `Refining`, kørte AI-trinnet, skrev [det første forslag](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1#issuecomment-7489408849) og satte `Ready for approval`. Ét AI-kald, cirka 27 sekunder. Se [kørselsresultatet](evidence/02-github-skriveproeve.json).
+- **Samme input igen:** kørslen stoppede ved opgavevalg uden et AI-kald. Antallet af kommentarer var stadig én, og labelen var uændret. Se [gentagelsesprøven](evidence/03-gentagen-koersel.json).
+- **Nyt input:** Codex skrev en tydeligt markeret [testkommentar på brugerens vegne](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1#issuecomment-7489431584). Den præciserede blandt andet polling og ønsket om almindeligt dansk. Næste kørsel gav ét nyt AI-kald og [et opdateret forslag](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/1#issuecomment-7489449617). Issuet gik tilbage til `Ready for approval`. Se [genpræciseringen](evidence/04-genpraecisering.json).
+
+Efter de beståede prøver blev tidsplanen aktiveret i workflowet, og det blev publiceret. I n8n blev en rigtig automatisk kørsel, **ID 74 kl. 17:56:54 dansk tid**, observeret med status **Succeeded** på 1,311 sekunder. Loggen viste triggeren **Hvert andet minut** og fem efterfølgende læse-/udvælgelsestrin. Sidste trin havde nul output; AI-trinnet blev ikke kørt. Se [observationen af tidsplanen](evidence/06-automatisk-koersel.json).
+
+GitHub blev kontrolleret igen efter den automatiske kørsel: tre kommentarer i alt, heraf to AI-forslag og den ene testkommentar. Opgaven er fortsat åben i `Ready for approval`. Ingen specifikation er automatisk godkendt, ingen kodeagent er startet, og ingen pull request er merged.
+
+### Hvad testen ikke beviser
+
+Prøverne viser, at forbindelsen og den første del af Basic A fungerer på én rigtig opgave. De er ikke fem gennemførte byggeopgaver. Respekt for `Approved` er afprøvet i de lokale kontroller; vi satte ikke labelen på den rigtige opgave for at foregive brugerens godkendelse.
+
+Det opdaterede AI-forslag har stadig overflødige spørgsmål om allerede valgte løsninger og et for stramt forslag til svartid. Vi skal derfor gennemgå indholdet sammen med brugeren. Selve workflowets status er ikke en vurdering af, at alle AI'ens formuleringer er korrekte.
+
+Næste del af Basic A er at starte kodeagenten på en godkendt opgave og lade n8n følge pull requesten til brugerens gennemgang. Runneren hører til Basic B og er endnu ikke bygget.
