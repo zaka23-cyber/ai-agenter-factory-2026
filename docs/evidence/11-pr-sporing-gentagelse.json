@@ -1,0 +1,14 @@
+{
+  "workflow_id": "Factory2026PR03",
+  "status": "success",
+  "started_at": "2026-12-07T17:21:09.813Z",
+  "stopped_at": "2026-12-07T17:21:10.652Z",
+  "executed_nodes": [
+    "Start manuelt",
+    "Læs pull requests",
+    "Læs issues",
+    "Find statusskift"
+  ],
+  "last_node": "Find statusskift",
+  "label_updates": 0
+}

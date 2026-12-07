@@ -33,5 +33,10 @@
     "Sat en 90-sekunders workflowfrist.",
     "Genbygget JSON og kørt alle 10 PR-tests og 14 eksisterende refinement-kontroller igen."
   ],
-  "github_api_test": "Afventer import og oprettelse af pull request."
+  "github_api_test": {
+    "status": "bestået",
+    "issue_3": "Building til Your QA ved åben PR 5",
+    "issue_1": "Done ved den bruger-godkendte merge af PR 2",
+    "repeat": "Ingen gentagne labelopdateringer"
+  }
 }
