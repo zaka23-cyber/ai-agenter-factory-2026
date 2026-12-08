@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skak</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Skak</h1>
+    <p id="instructions">Tryk på et felt, eller brug piletasterne og vælg med Enter eller mellemrum.</p>
+    <div class="board-layout">
+      <div id="ranks" aria-hidden="true"></div>
+      <div id="board" role="group" aria-label="Skakbræt" aria-describedby="instructions"></div>
+      <div id="files" aria-hidden="true"></div>
+    </div>
+    <p id="selection" role="status">Intet felt valgt</p>
+  </main>
+</body>
+</html>

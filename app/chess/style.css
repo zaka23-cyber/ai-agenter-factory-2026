@@ -1,0 +1,103 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #23332a;
+  background: #f7f6ef;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  width: min(36rem, calc(100% - 2rem));
+  margin: clamp(1.25rem, 5vw, 3rem) auto;
+}
+
+h1 {
+  margin: 0;
+  font: 700 clamp(2.5rem, 7vw, 3.75rem)/1 Georgia, serif;
+}
+
+p {
+  line-height: 1.5;
+}
+
+#instructions {
+  margin: .75rem 0 1.25rem;
+  color: #425849;
+}
+
+.board-layout {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: .25rem;
+}
+
+#board {
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  container-type: inline-size;
+  outline: 1px solid #435b48;
+}
+
+#ranks,
+#files {
+  display: grid;
+  place-items: center;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+#ranks {
+  grid-template-rows: repeat(8, 1fr);
+}
+
+#files {
+  grid-column: 2;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.square {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.light {
+  background: #f2e8cc;
+}
+
+.dark {
+  background: #76936b;
+}
+
+.square[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 4px #654c13;
+  background: #f1ce75;
+}
+
+.square:focus-visible {
+  outline: 2px dashed #173651;
+  outline-offset: -7px;
+}
+
+.piece {
+  font: 8.8cqi/1 "DejaVu Sans", "Segoe UI Symbol", "Apple Symbols", serif;
+  color: #19251e;
+}
+
+.piece.hvid {
+  color: #fffaf0;
+  -webkit-text-stroke: 1px #19251e;
+}
+
+#selection {
+  margin: .75rem 0 0 1.5rem;
+  min-height: 1.5em;
+  font-weight: 650;
+}
