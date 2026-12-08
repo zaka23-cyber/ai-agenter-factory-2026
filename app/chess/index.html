@@ -10,13 +10,15 @@
 <body>
   <main>
     <h1>Skak</h1>
-    <p id="instructions">Tryk på et felt, eller brug piletasterne og vælg med Enter eller mellemrum.</p>
+    <p id="instructions">Vælg en brik og derefter et markeret felt. Brug musen, eller flyt fokus med piletasterne og vælg med Enter eller mellemrum.</p>
+    <p id="status" role="status">Hvid i træk</p>
     <div class="board-layout">
       <div id="ranks" aria-hidden="true"></div>
       <div id="board" role="group" aria-label="Skakbræt" aria-describedby="instructions"></div>
       <div id="files" aria-hidden="true"></div>
     </div>
-    <p id="selection" role="status">Intet felt valgt</p>
+    <p id="selection" role="status"></p>
+    <button id="new-game" type="button">Nyt spil</button>
   </main>
 </body>
 </html>

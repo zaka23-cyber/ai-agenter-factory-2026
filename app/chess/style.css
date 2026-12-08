@@ -101,3 +101,22 @@ p {
   min-height: 1.5em;
   font-weight: 650;
 }
+
+#status {
+  margin-left: 1.5rem;
+  font-weight: 650;
+}
+
+.square.legal {
+  box-shadow: inset 0 0 0 4px #173651;
+}
+
+.square[aria-disabled="true"] {
+  cursor: default;
+}
+
+#new-game {
+  margin-left: 1.5rem;
+  padding: .5em .9em;
+  font: inherit;
+}
