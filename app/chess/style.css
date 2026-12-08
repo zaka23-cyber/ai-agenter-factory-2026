@@ -35,11 +35,23 @@ p {
 }
 
 #board {
+  --light-square: #f2e8cc;
+  --dark-square: #76936b;
   display: grid;
   grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
   aspect-ratio: 1;
   container-type: inline-size;
   outline: 1px solid #435b48;
+}
+
+#board[data-theme="blue"] {
+  --light-square: #e4edf5;
+  --dark-square: #829db5;
+}
+
+#board[data-theme="walnut"] {
+  --light-square: #f3e2cf;
+  --dark-square: #b28a6e;
 }
 
 #ranks,
@@ -69,11 +81,11 @@ p {
 }
 
 .light {
-  background: #f2e8cc;
+  background: var(--light-square);
 }
 
 .dark {
-  background: #76936b;
+  background: var(--dark-square);
 }
 
 .square[aria-pressed="true"] {
@@ -111,12 +123,33 @@ p {
   box-shadow: inset 0 0 0 4px #173651;
 }
 
+.square.in-check {
+  background: #ffc2c2;
+  box-shadow: inset 0 0 0 4px #8e1730;
+}
+
+.square.in-check[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 4px #8e1730, inset 0 0 0 6px #ffc2c2, inset 0 0 0 9px #654c13;
+}
+
 .square[aria-disabled="true"] {
   cursor: default;
 }
 
 #new-game {
   margin-left: 1.5rem;
+}
+
+.board-preference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .75rem 0 0 1.5rem;
+}
+
+.board-preference select {
+  font: inherit;
 }
 
 #new-game,
