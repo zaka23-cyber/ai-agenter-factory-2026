@@ -47,7 +47,7 @@ JSON-kilden ligger i `workflows/00-forbindelsestest.json`. Hvis du på en ny ins
 
 GitHub-credentialen er oprettet og testet. AI-trinnet bruger den eksisterende Anthropic-forbindelse med Claude Sonnet 4.6. Workflowet kan skrive en specifikation som kommentar, sætte `Ready for approval` og præcisere igen efter nyt input. Se [AI-workflowet og dets tests](02-ai-praecisering.md).
 
-Næste trin er brugerens gennemgang af specifikation og prompt. Derefter bygger vi startworkflowet og sporing af pull requests, så Basic A får et helt gennemløb.
+Startworkflowet og PR-sporing er nu også bygget. Opgave 3 har været gennem brugerens godkendelse, `Building`, en rigtig Codex-kørsel og en PR i `Your QA`. Se [kodeagenten](04-kodeagent.md) og [PR-sporingen](04-pr-sporing.md). Brugerens kodegennemgang og merge er næste kontrolpunkt.
 
 ## Dokumentation
 

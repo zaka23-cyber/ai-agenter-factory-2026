@@ -1,0 +1,42 @@
+{
+  "run": {
+    "issue": 3,
+    "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/3",
+    "branch": "issue-3",
+    "started_at": "2026-12-07T17:16:03.856049+00:00",
+    "stopped_at": "2026-12-07T17:17:38.660260+00:00",
+    "exit_code": 0,
+    "sandbox": "workspace-write",
+    "command_network_access": false,
+    "cli_version": "codex-cli 0.174.0-alpha.17",
+    "model": "gpt-6.2-sol"
+  },
+  "agent_result": {
+    "status": "done",
+    "summary": "Implementeret PR-sporing for issue 3 som et upubliceret n8n-workflow med manuel start og polling hvert andet minut. En gyldig åben PR flytter Building til Your QA. En merged PR eller et lukket issue giver Done. Workflowet bevarer øvrige labels og springer uændret status over. Den danske vejledning beskriver grænsen på 100 poster pr. liste og risikoen ved samtidige labelændringer. Workflowet er klar til gennemgang og import. Der er ikke kørt API-tests.",
+    "tests": [
+      "node --test scripts/verify_pr_status.mjs — 10 lokale tests bestået med simulerede GitHub-svar.",
+      "node scripts/verify_refinement.mjs — 14 eksisterende lokale kontroller bestået."
+    ],
+    "questions": [],
+    "files_changed": [
+      "workflows/03-pr-status.json",
+      "scripts/build_pr_status.py",
+      "workflow-code/pr-status.js",
+      "scripts/verify_pr_status.mjs",
+      "docs/04-pr-sporing.md"
+    ]
+  },
+  "operator_review": [
+    "Gennemgået statuslogik, native HTTP-trin og afgrænsning til ejerens repository.",
+    "Fjernet agentens indstillinger, der slog n8n-kørselsloggen fra; standardlogning bevares til dokumentation.",
+    "Sat en 90-sekunders workflowfrist.",
+    "Genbygget JSON og kørt alle 10 PR-tests og 14 eksisterende refinement-kontroller igen."
+  ],
+  "github_api_test": {
+    "status": "bestået",
+    "issue_3": "Building til Your QA ved åben PR 5",
+    "issue_1": "Done ved den bruger-godkendte merge af PR 2",
+    "repeat": "Ingen gentagne labelopdateringer"
+  }
+}

@@ -79,3 +79,20 @@ Prøverne viser, at forbindelsen og den første del af Basic A fungerer på én 
 Det opdaterede AI-forslag har stadig overflødige spørgsmål om allerede valgte løsninger og et for stramt forslag til svartid. Vi skal derfor gennemgå indholdet sammen med brugeren. Selve workflowets status er ikke en vurdering af, at alle AI'ens formuleringer er korrekte.
 
 Næste del af Basic A er at starte kodeagenten på en godkendt opgave og lade n8n følge pull requesten til brugerens gennemgang. Runneren hører til Basic B og er endnu ikke bygget.
+
+## 7. december 2026: første kodeopgave kørt
+
+Brugeren bad om kodeagenten og godkendte merge af PR 2 efter gennemgang. PR'en blev merged med kontrol af det forventede head-commit. Brugeren godkendte derefter udtrykkeligt PR-sporing som første kodeopgave. Et tidligere forslag om et statusprogram blev fravalgt, så arbejdet holder sig til eksamenskravene.
+
+- Codex CLI 0.174.0-alpha.17 var logget ind med ChatGPT. En read-only forbindelsesprøve gav `CODEX_READY`.
+- Opgave 3 blev oprettet, præciseret af Factory 01 og sat til `Approved` på baggrund af brugerens konkrete godkendelse i chatten. [Kommentaren](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/3#issuecomment-7490043936) dokumenterer, at beslutningen kom fra brugeren.
+- Factory 02 satte opgaven til `Building`. En gentagen startprøve valgte ingen ny opgave, mens der allerede var en `Building`-opgave. Syv lokale startkontroller bestod.
+- Codex blev startet manuelt på branch `issue-3` i et separat worktree. Den anvendte standardmodel var gpt-6.2-sol; der blev ikke valgt en ny API-konto. Kørslens kommandoer havde workspace-write og netværk slået fra.
+- Efter cirka 95 sekunder leverede agenten PR-sporingsworkflow, generator, statuslogik, 10 lokale tests og en kort vejledning. Slutstatus var `done`, uden spørgsmål. Der blev ikke kørt API-tests af agenten.
+- Operatøren gennemgik diffen, bevarede n8n-kørselsloggen og satte en 90-sekunders workflowfrist. De 10 nye og 14 eksisterende kontroller bestod igen. Agentens rå log blev holdt i `.local/`; kun afgrænset dokumentation blev lagt i Git.
+- Operatøren åbnede PR 5. En rigtig n8n-kørsel med den nye PR-sporing satte opgave 3 fra `Building` til `Your QA`. Samme kørsel satte opgave 1 til `Done`, fordi PR 2 var merged efter brugerens godkendelse.
+- Gentagen PR-sporing gav ingen nye labelopdateringer. Startworkflowet og PR-sporingen er publiceret med polling hvert andet minut.
+
+Tidsplanerne blev også kontrolleret i n8n's browservisning: startworkflowets kørsel 99 kl. 18:24:56 og PR-sporingens kørsel 97 kl. 18:24:40 dansk tid lykkedes. Begge begyndte med `Hvert andet minut` og sluttede uden ændringer, da der ikke var nyt arbejde. Se [observationerne](evidence/12-planlagte-koersler.json).
+
+Der er nu et faktisk Basic A-forløb frem til kodegennemgang. Opgave 3 afventer brugerens gennemgang og merge af PR 5, før den bliver `Done`. Opgave 4 beskriver den manuelle opsætning af startscript og startworkflow; den tæller ikke som endnu en agentopgave. Kravet om mindst fem opgaver er stadig ikke opfyldt. Basic B's HTTP-runner er ikke bygget.

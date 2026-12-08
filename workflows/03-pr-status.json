@@ -1,0 +1,292 @@
+{
+  "id": "Factory2026PR03",
+  "name": "Factory 03 - PR-sporing",
+  "active": false,
+  "nodes": [
+    {
+      "id": "ea34cc4b-248d-5882-963e-49b82c1c2a6b",
+      "name": "Start manuelt",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "868a035f-8893-52ff-a05f-445ced396796",
+      "name": "Hvert andet minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "id": "623aeccf-c72e-5d5c-b540-c647c1c04ad0",
+      "name": "Læs pull requests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/pulls?state=all&per_page=100",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "id": "c1b0bf5e-0798-584f-bfb9-debc72d9763a",
+      "name": "Læs issues",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues?state=all&per_page=100",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "1101b074-1660-5f5e-8309-6fab6cd8cc41",
+      "name": "Find statusskift",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const repository = 'zaka23-cyber/ai-agenter-factory-2026';\nconst author = 'zaka23-cyber';\n\nfunction pullRequestStatuses(pullRequests) {\n  const statuses = new Map();\n  for (const pr of pullRequests.slice(0, 100)) {\n    if (pr.user?.login !== author || pr.head?.repo?.full_name !== repository ||\n        pr.base?.repo?.full_name !== repository || pr.base?.ref !== 'main') continue;\n\n    const branch = /^issue-([1-9][0-9]*)$/.exec(pr.head.ref);\n    if (!branch || branch[0] !== pr.head.ref) continue;\n\n    const issueNumber = Number(branch[1]);\n    if (pr.merged_at) {\n      statuses.set(issueNumber, 'Done');\n    } else if (pr.state === 'open' && !statuses.has(issueNumber)) {\n      statuses.set(issueNumber, 'Your QA');\n    }\n  }\n  return statuses;\n}\n\nfunction statusUpdate(issue, prStatus, statusNames) {\n  if (issue.pull_request || issue.user?.login !== author ||\n      !Number.isSafeInteger(issue.number) || issue.number < 1 ||\n      !['open', 'closed'].includes(issue.state)) return null;\n\n  const labels = issue.labels.map(label => label.name);\n  const statuses = labels.filter(label => statusNames.includes(label));\n  let nextStatus = null;\n  if (issue.state === 'closed' || prStatus === 'Done') {\n    nextStatus = 'Done';\n  } else if (prStatus === 'Your QA' && statuses.length === 1 && statuses[0] === 'Building') {\n    nextStatus = 'Your QA';\n  }\n  if (!nextStatus || (statuses.length === 1 && statuses[0] === nextStatus)) return null;\n\n  return {\n    number: issue.number,\n    labels: [...labels.filter(label => !statusNames.includes(label)), nextStatus],\n  };\n}\n\nconst statusNames = [\"Ideas\", \"Refining\", \"Ready for approval\", \"Approved\", \"Building\", \"Waiting for you\", \"Stuck\", \"Your QA\", \"Done\"];\nconst statuses = pullRequestStatuses($('Læs pull requests').first().json.body);\nreturn $input.first().json.body.slice(0, 100)\n  .filter(issue => statusUpdate(issue, statuses.get(issue.number), statusNames))\n  .map(issue => ({ json: { number: issue.number } }));\n"
+      },
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "id": "5087d8a4-6044-5eb7-b166-8340d84ab467",
+      "name": "Læs opgaven igen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        960,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "67bb6d24-c9ef-5e38-b4b3-204ccce9a907",
+      "name": "Kontroller før skrivning",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const repository = 'zaka23-cyber/ai-agenter-factory-2026';\nconst author = 'zaka23-cyber';\n\nfunction pullRequestStatuses(pullRequests) {\n  const statuses = new Map();\n  for (const pr of pullRequests.slice(0, 100)) {\n    if (pr.user?.login !== author || pr.head?.repo?.full_name !== repository ||\n        pr.base?.repo?.full_name !== repository || pr.base?.ref !== 'main') continue;\n\n    const branch = /^issue-([1-9][0-9]*)$/.exec(pr.head.ref);\n    if (!branch || branch[0] !== pr.head.ref) continue;\n\n    const issueNumber = Number(branch[1]);\n    if (pr.merged_at) {\n      statuses.set(issueNumber, 'Done');\n    } else if (pr.state === 'open' && !statuses.has(issueNumber)) {\n      statuses.set(issueNumber, 'Your QA');\n    }\n  }\n  return statuses;\n}\n\nfunction statusUpdate(issue, prStatus, statusNames) {\n  if (issue.pull_request || issue.user?.login !== author ||\n      !Number.isSafeInteger(issue.number) || issue.number < 1 ||\n      !['open', 'closed'].includes(issue.state)) return null;\n\n  const labels = issue.labels.map(label => label.name);\n  const statuses = labels.filter(label => statusNames.includes(label));\n  let nextStatus = null;\n  if (issue.state === 'closed' || prStatus === 'Done') {\n    nextStatus = 'Done';\n  } else if (prStatus === 'Your QA' && statuses.length === 1 && statuses[0] === 'Building') {\n    nextStatus = 'Your QA';\n  }\n  if (!nextStatus || (statuses.length === 1 && statuses[0] === nextStatus)) return null;\n\n  return {\n    number: issue.number,\n    labels: [...labels.filter(label => !statusNames.includes(label)), nextStatus],\n  };\n}\n\nconst statusNames = [\"Ideas\", \"Refining\", \"Ready for approval\", \"Approved\", \"Building\", \"Waiting for you\", \"Stuck\", \"Your QA\", \"Done\"];\nconst statuses = pullRequestStatuses($('Læs pull requests').first().json.body);\nreturn $input.all().flatMap(({ json: issue }) => {\n  const update = statusUpdate(issue, statuses.get(issue.number), statusNames);\n  return update ? [{ json: update }] : [];\n});\n"
+      },
+      "position": [
+        1200,
+        100
+      ]
+    },
+    {
+      "id": "797eadf2-e417-512e-80d0-43c299b9605f",
+      "name": "Opdater statuslabel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "PATCH",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({labels: $json.labels}) }}"
+      },
+      "position": [
+        1440,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start manuelt": {
+      "main": [
+        [
+          {
+            "node": "Læs pull requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvert andet minut": {
+      "main": [
+        [
+          {
+            "node": "Læs pull requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs pull requests": {
+      "main": [
+        [
+          {
+            "node": "Læs issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs issues": {
+      "main": [
+        [
+          {
+            "node": "Find statusskift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find statusskift": {
+      "main": [
+        [
+          {
+            "node": "Læs opgaven igen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs opgaven igen": {
+      "main": [
+        [
+          {
+            "node": "Kontroller før skrivning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontroller før skrivning": {
+      "main": [
+        [
+          {
+            "node": "Opdater statuslabel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 90
+  },
+  "pinData": {},
+  "tags": []
+}

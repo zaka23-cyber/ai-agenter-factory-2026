@@ -1,0 +1,44 @@
+{
+  "workflow_id": "Factory2026PR03",
+  "status": "success",
+  "started_at": "2026-12-07T17:20:37.289Z",
+  "stopped_at": "2026-12-07T17:20:43.090Z",
+  "executed_nodes": [
+    "Start manuelt",
+    "Læs pull requests",
+    "Læs issues",
+    "Find statusskift",
+    "Læs opgaven igen",
+    "Kontroller før skrivning",
+    "Opdater statuslabel"
+  ],
+  "last_node": "Opdater statuslabel",
+  "planned_label_updates": [
+    {
+      "number": 3,
+      "labels": [
+        "Your QA"
+      ]
+    },
+    {
+      "number": 1,
+      "labels": [
+        "Done"
+      ]
+    }
+  ],
+  "written_issues": [
+    {
+      "number": 3,
+      "labels": [
+        "Your QA"
+      ]
+    },
+    {
+      "number": 1,
+      "labels": [
+        "Done"
+      ]
+    }
+  ]
+}
