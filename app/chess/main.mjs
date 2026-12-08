@@ -1,5 +1,5 @@
 import { coordinateAt, files, ranks } from './board.mjs';
-import { createGame, legalDestinations, move } from './game.mjs';
+import { createGame, legalDestinations, move, promote, promotionTypes } from './game.mjs';
 
 const symbols = {
   konge: '♚', dronning: '♛', tårn: '♜', løber: '♝', springer: '♞', bonde: '♟',
@@ -14,6 +14,8 @@ const directions = new Map([
 const board = document.querySelector('#board');
 const status = document.querySelector('#status');
 const selection = document.querySelector('#selection');
+const promotion = document.querySelector('#promotion');
+const promotionChoices = document.querySelector('#promotion-choices');
 let game = createGame();
 const squares = new Map();
 let tabbable;
@@ -63,6 +65,24 @@ for (let row = 0; row < ranks.length; row++) {
 
 setTabStop(squares.get('a8'));
 
+promotion.addEventListener('cancel', event => event.preventDefault());
+for (const type of promotionTypes) {
+  const choice = document.createElement('button');
+  choice.type = 'button';
+  choice.textContent = type;
+  choice.addEventListener('click', () => {
+    const next = promote(game, type);
+    if (next === game) return;
+
+    const { to } = game.pendingPromotion;
+    game = next;
+    promotion.close();
+    render();
+    squares.get(to).focus();
+  });
+  promotionChoices.append(choice);
+}
+
 render();
 
 document.querySelector('#new-game').addEventListener('click', () => {
@@ -73,7 +93,7 @@ document.querySelector('#new-game').addEventListener('click', () => {
 });
 
 function chooseSquare(coordinate) {
-  if (game.end) return;
+  if (game.end || game.pendingPromotion) return;
 
   if (game.position[coordinate]?.color === game.turn) {
     selected = selected === coordinate ? undefined : coordinate;
@@ -87,6 +107,7 @@ function chooseSquare(coordinate) {
     selected = undefined;
   }
   render();
+  if (game.pendingPromotion) promotion.showModal();
 }
 
 function render() {
@@ -97,7 +118,7 @@ function render() {
   if (end === 'pat') message = 'Pat. Spillet ender uafgjort.';
   if (status.textContent !== message) status.textContent = message;
 
-  const legal = selected ? legalDestinations(position, turn, selected) : [];
+  const legal = selected ? legalDestinations(position, turn, selected, game) : [];
   const selectionMessage = selected
     ? `Valgt: ${position[selected].color} ${position[selected].type} på ${selected}. ${legal.length ? `Lovlige felter: ${legal.join(', ')}.` : 'Ingen lovlige træk.'}`
     : '';
