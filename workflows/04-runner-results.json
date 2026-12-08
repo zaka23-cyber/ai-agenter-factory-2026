@@ -149,7 +149,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const job = $('Afsluttede jobs').first().json;\nconst issue = $('Læs resultatets opgave').first().json;\nconst response = $input.first().json;\nif (response.statusCode !== 200 || !Array.isArray(response.body)) throw new Error('Kommentarsvar er ugyldigt');\nif (response.body.length >= 100) throw new Error('Kommentargrænsen er nået; gennemgå resultatet manuelt');\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== job.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Resultat tilhører ikke en tilladt opgave');\nconst result = job.result;\nconst target = {done:'Your QA',question:'Waiting for you',stuck:'Stuck'}[result.status];\nif (!target) throw new Error('Ukendt agentstatus');\nconst marker = `<!-- factory-runner:v1 job=${job.job_id} status=${result.status} -->`;\nconst skip = issue.state !== 'open' || active.length !== 1 || active[0] !== 'Building';\nconst comment = [marker, result.status === 'question' ? '## Kodeagenten har et spørgsmål' : '## Kodeagenten stoppede', result.summary,\n  ...(result.questions || []).map(q => '- ' + q),\n  result.status === 'question' ? 'Svar i en ny kommentar. Det genkøer denne allerede godkendte opgave.' : 'Gennemgå årsagen. Sæt selv Approved for at prøve igen, eller luk opgaven.'].join('\\n\\n');\nreturn [{json:{job_id:job.job_id,number:job.number,status:result.status,target,skip,\n  comment_needed:!response.body.some(c => c.user?.login === 'zaka23-cyber' && String(c.body || '').startsWith(marker)),\n  comment_body:comment, labels:[...labels.filter(l => !states.includes(l)),target]}}];\n"
+        "jsCode": "const job = $('Afsluttede jobs').first().json;\nconst issue = $('Læs resultatets opgave').first().json;\nconst response = $input.first().json;\nif (response.statusCode !== 200 || !Array.isArray(response.body)) throw new Error('Kommentarsvar er ugyldigt');\nif (response.body.length >= 100) throw new Error('Kommentargrænsen er nået; gennemgå resultatet manuelt');\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== job.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Resultat tilhører ikke en tilladt opgave');\nconst result = job.result;\nconst flagged = Boolean(result.verification?.flagged_files?.length);\nconst target = {done:'Your QA',question:'Waiting for you',stuck:'Stuck'}[result.status];\nif (!target) throw new Error('Ukendt agentstatus');\nconst marker = `<!-- factory-runner:v1 job=${job.job_id} status=${result.status} -->`;\nconst skip = issue.state !== 'open' || active.length !== 1 || active[0] !== 'Building';\nconst comment = [marker, result.status === 'question' ? '## Kodeagenten har et spørgsmål' : '## Kodeagenten stoppede', result.summary,\n  ...(result.verification ? ['Runnerens kontroller:',...(result.tests || []).map(t => '- ' + t)] : []),\n  ...(result.questions || []).map(q => '- ' + q),\n  result.status === 'question' ? 'Svar i en ny kommentar. Det genkøer denne allerede godkendte opgave.' : 'Gennemgå årsagen. Sæt selv Approved for at prøve igen, eller luk opgaven.'].join('\\n\\n');\nreturn [{json:{job_id:job.job_id,number:job.number,status:result.status,target,skip,flagged,\n  comment_needed:!response.body.some(c => c.user?.login === 'zaka23-cyber' && String(c.body || '').startsWith(marker)),\n  comment_body:comment, labels:[...new Set([...labels.filter(l => !states.includes(l)),target,...(flagged?['Flagged']:[])])]}}];\n"
       },
       "position": [
         1120,
@@ -171,7 +171,7 @@
           },
           "conditions": [
             {
-              "id": "0ba4f689-c54f-4df6-abe3-3296c6f05a77",
+              "id": "a89961f7-20ff-4499-824a-d7b68c3dc93c",
               "leftValue": "={{ $json.skip }}",
               "rightValue": true,
               "operator": {
@@ -205,7 +205,7 @@
           },
           "conditions": [
             {
-              "id": "a6481ded-5beb-4120-866f-b66ca524f710",
+              "id": "4d2cc67c-4261-4c79-960e-547d61d91584",
               "leftValue": "={{ $json.status === 'done' }}",
               "rightValue": true,
               "operator": {
@@ -272,7 +272,7 @@
           },
           "conditions": [
             {
-              "id": "6afef837-a9ef-4ceb-bec5-9b090bd31f53",
+              "id": "8d9eee0d-f878-45a8-86a0-2d4dde8fae5c",
               "leftValue": "={{ $json.comment_needed }}",
               "rightValue": true,
               "operator": {
@@ -360,7 +360,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "parameters": {
-        "jsCode": "const issue = $input.first().json;\nconst task = $('Planlæg resultat').first().json;\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== task.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Opgaven er ændret');\n// En menneskelig beslutning mellem læsningerne bevares. Jobbet kvitteres stadig.\nreturn [{json:{...task,write:issue.state === 'open' && active.length === 1 && active[0] === 'Building',\n  labels:[...labels.filter(l => !states.includes(l)),task.target]}}];\n"
+        "jsCode": "const issue = $input.first().json;\nconst task = $('Planlæg resultat').first().json;\nconst states = ['Ideas','Refining','Ready for approval','Approved','Building','Waiting for you','Stuck','Your QA','Done'];\nconst labels = (issue.labels || []).map(l => l.name);\nconst active = labels.filter(l => states.includes(l));\nif (issue.number !== task.number || issue.user?.login !== 'zaka23-cyber' || issue.pull_request) throw new Error('Opgaven er ændret');\n// En menneskelig beslutning mellem læsningerne bevares. Jobbet kvitteres stadig.\nreturn [{json:{...task,write:issue.state === 'open' && active.length === 1 && active[0] === 'Building',\n  labels:[...new Set([...labels.filter(l => !states.includes(l)),task.target,...(task.flagged?['Flagged']:[])])]}}];\n"
       },
       "position": [
         2440,
@@ -382,7 +382,7 @@
           },
           "conditions": [
             {
-              "id": "2697f939-947a-41ea-87a9-3f909421cdfc",
+              "id": "9ed66711-b255-4830-9414-b5eb8e4d9912",
               "leftValue": "={{ $json.write }}",
               "rightValue": true,
               "operator": {

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-08",
+  "kind": "technical_smoke_and_fixtures",
+  "counts_as_real_factory_task": false,
+  "agent_image": "factory-codex:0.174.0-alpha.17",
+  "model": "gpt-6.2-sol",
+  "model_smoke": {"status":"done","summary":"ISOLATION_READY","tools_used":false},
+  "network_probe": {
+    "model_gateway_reachable": true,
+    "public_internet_reachable": false,
+    "host_runner_reachable": false,
+    "github_cli_present": false,
+    "github_token_in_env": false,
+    "docker_socket_present": false,
+    "model_auth_file_present": false,
+    "general_proxy_status": 403
+  },
+  "independent_test_container": {
+    "network": "none",
+    "checks": [
+      {"name":"Skakmotor","exit_code":0,"test_count":4},
+      {"name":"Runner","exit_code":0,"test_count":26},
+      {"name":"Workflowkontrakt","exit_code":0,"test_count":null}
+    ]
+  },
+  "negative_fixture": {"test_count":5,"exit_code":1,"rejected":true}
+}

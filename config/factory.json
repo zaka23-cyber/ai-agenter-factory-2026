@@ -6,5 +6,12 @@
   "branch_pattern": "issue-{number}",
   "max_concurrent_builds": 1,
   "build_timeout_minutes": 30,
-  "note": "HTTP-runneren håndhæver ejerfilter, én aktiv reservation/job og 30 minutters frist. n8n styrer labels og kommentarer."
+  "isolate_agent": true,
+  "verify_after_agent": true,
+  "verification_commands": [
+    {"name":"Skakmotor", "cwd":"app/chess", "argv":["node","--test"], "require_tests":true},
+    {"name":"Runner", "cwd":".", "argv":["python3","-m","unittest","discover","-s","runner","-p","test_*.py"], "require_tests":true},
+    {"name":"Workflowkontrakt", "cwd":".", "argv":["node","scripts/verify_http_workflows.mjs"]}
+  ],
+  "note": "Agenten bruger et internt Docker-netværk og en afgrænset modelgateway. Runneren kører egne tests i en separat container uden netværk. n8n styrer labels og kommentarer."
 }

@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!model_gateway.py
+!agent.sh
