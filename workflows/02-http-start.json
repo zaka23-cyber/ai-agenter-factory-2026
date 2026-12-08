@@ -1,0 +1,349 @@
+{
+  "id": "Factory2026Start02",
+  "name": "Factory 02 - HTTP-start af godkendt opgave",
+  "active": false,
+  "nodes": [
+    {
+      "id": "71bfb487-66b4-5920-9a82-41f6b14b5869",
+      "name": "Start manuelt",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "8093d4ac-c535-5940-912a-55818d349eba",
+      "name": "Hvert minut",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "id": "2f79c506-b544-5a28-a74d-bdd54faadb7e",
+      "name": "Læs køen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues?state=open&per_page=100&sort=created&direction=asc",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        240,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "5bb6dc91-4f30-56a7-a57a-0cf9699dd8c5",
+      "name": "Vælg godkendt opgave",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const owner = 'zaka23-cyber';\nconst states = ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\nconst issues = $input.all().flatMap(item => Array.isArray(item.json) ? item.json : [item.json]).filter(issue => issue.state === 'open' && !issue.pull_request && issue.user?.login === owner);\nif (issues.some(issue => issue.labels.some(label => label.name === 'Building'))) return [];\nconst task = issues.filter(issue => {\n  const active = issue.labels.map(label => label.name).filter(label => states.includes(label));\n  return active.length === 1 && active[0] === 'Approved';\n}).sort((a, b) => a.number - b.number)[0];\nreturn task ? [{ json: task }] : [];\n"
+      },
+      "position": [
+        460,
+        80
+      ]
+    },
+    {
+      "id": "db955912-8f12-5ac8-a341-af10133be0ea",
+      "name": "Reserver runner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "http://host.docker.internal:8765/jobs",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({issue_number:$json.number}) }}"
+      },
+      "position": [
+        680,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FactoryRunnerHTTP2026",
+          "name": "Factory - lokal HTTP-runner"
+        }
+      }
+    },
+    {
+      "id": "b6f50b79-e0b2-57d8-970c-c17b49de43a6",
+      "name": "Reservation accepteret",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const r=$input.first().json; if(r.statusCode===409)return []; if(r.statusCode!==202 || !r.body?.job_id)throw new Error('Runner kunne ikke reserveres'); return [{json:r.body}];"
+      },
+      "position": [
+        900,
+        80
+      ]
+    },
+    {
+      "id": "d7089574-f019-5e14-9417-e384e6d8bb76",
+      "name": "Læs opgaven igen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "GET",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "position": [
+        1120,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "3cc8e8ac-ac95-5106-9829-0e581e6564bb",
+      "name": "Kontroller godkendelse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const issue = $input.first().json;\nconst selected = $('Vælg godkendt opgave').first().json;\nconst states = ['Ideas', 'Refining', 'Ready for approval', 'Approved', 'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\nconst labels = (issue.labels || []).map(label => label.name);\nconst active = labels.filter(label => states.includes(label));\nif (issue.number !== selected.number || issue.user?.login !== 'zaka23-cyber' || issue.state !== 'open' || issue.pull_request || active.length !== 1 || active[0] !== 'Approved') throw new Error('Opgaven er ikke længere godkendt til start');\nreturn [{json: {number: issue.number, labels: [...labels.filter(label => !states.includes(label)), 'Building']}}];\n"
+      },
+      "position": [
+        1340,
+        80
+      ]
+    },
+    {
+      "id": "0a7d966b-dece-5a86-950d-8e9367f6a2d9",
+      "name": "Sæt Building",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/zaka23-cyber/ai-agenter-factory-2026/issues/' + $json.number }}",
+        "method": "PATCH",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({labels:$json.labels}) }}"
+      },
+      "position": [
+        1560,
+        80
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "FactoryGithub2026",
+          "name": "Factory - GitHub eksamensrepo"
+        }
+      }
+    },
+    {
+      "id": "f813b8f1-0c6d-5f43-af1e-65ead1a76f12",
+      "name": "Start i baggrunden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:8765/jobs/' + $('Reservation accepteret').first().json.job_id + '/start' }}",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        },
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}"
+      },
+      "position": [
+        1780,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FactoryRunnerHTTP2026",
+          "name": "Factory - lokal HTTP-runner"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start manuelt": {
+      "main": [
+        [
+          {
+            "node": "Læs køen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvert minut": {
+      "main": [
+        [
+          {
+            "node": "Læs køen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs køen": {
+      "main": [
+        [
+          {
+            "node": "Vælg godkendt opgave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vælg godkendt opgave": {
+      "main": [
+        [
+          {
+            "node": "Reserver runner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserver runner": {
+      "main": [
+        [
+          {
+            "node": "Reservation accepteret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservation accepteret": {
+      "main": [
+        [
+          {
+            "node": "Læs opgaven igen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Læs opgaven igen": {
+      "main": [
+        [
+          {
+            "node": "Kontroller godkendelse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kontroller godkendelse": {
+      "main": [
+        [
+          {
+            "node": "Sæt Building",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Building": {
+      "main": [
+        [
+          {
+            "node": "Start i baggrunden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 90
+  },
+  "pinData": {},
+  "tags": []
+}
