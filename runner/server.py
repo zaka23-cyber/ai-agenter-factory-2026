@@ -14,6 +14,7 @@ import subprocess
 import threading
 import time
 import uuid
+import isolation
 
 STATES = {"Ideas", "Refining", "Ready for approval", "Approved", "Building", "Waiting for you", "Stuck", "Your QA", "Done"}
 TERMINAL = {"done", "question", "stuck"}
@@ -88,6 +89,7 @@ def execute_process(args, cwd, folder, timeout, prompt=None):
 
 
 def stop_saved_process(folder):
+    isolation.cleanup_container(folder)
     path = folder / "active-process.json"
     if path.exists():
         data = json.loads(path.read_text())
@@ -180,15 +182,44 @@ GODKENDT OPGAVE OG EJERENS KOMMENTARER:\n""" + task
                 "--output-schema", str(self.root / "config/agent-result.schema.json"), "--output-last-message", str(folder / "result.json"),
                 "-C", str(worktree), "-c", 'approval_policy="never"', "-c", "sandbox_workspace_write.network_access=false",
                 "-c", 'shell_environment_policy.inherit="core"', "-c", "shell_environment_policy.ignore_default_excludes=false", "-"]
+        existing=set(filter(None,self.command(['git','ls-files','-z'],worktree).split('\0')))
+        workspace=None
         try:
-            code = execute_process(args, worktree, folder, max(0.01, deadline - time.monotonic()), prompt)
+            if self.config.get('isolate_agent'):
+                raw,workspace=isolation.run_agent(self.root,worktree,folder,job,deadline,prompt,execute_process)
+            else:
+                code = execute_process(args, worktree, folder, max(0.01, deadline - time.monotonic()), prompt)
+                if code:raise ValueError(f"Codex afsluttede med kode {code}. Se den private log.")
+                raw=json.loads((folder/'result.json').read_text())
         except subprocess.TimeoutExpired:
             raise JobTimeout("Jobfristen på 30 minutter er nået.")
-        if code:
-            raise ValueError(f"Codex afsluttede med kode {code}. Se den private log.")
-        result = validate_result(json.loads((folder / "result.json").read_text()))
+        result = validate_result(raw)
+        result['execution_mode']='isolated' if self.config.get('isolate_agent') else 'host'
         if result["status"] == "done":
             validate_issue(self.issue(job["number"]), self.owner, "Building")
+            changed=set(filter(None,(self.command(['git','diff','--name-only','HEAD','-z'],worktree)+'\0'+
+                                     self.command(['git','ls-files','--others','--exclude-standard','-z'],worktree)).split('\0')))
+            if self.config.get('verify_after_agent'):
+                checks=self.config.get('verification_commands',[])
+                if not checks:raise ValueError('Uafhængige testkommandoer mangler i runnerens konfiguration.')
+                source_changed=any(Path(p).suffix in {'.py','.js','.mjs','.html','.css','.ts'} and not isolation.is_test(p) for p in changed)
+                flagged=isolation.flagged_files(changed,existing)
+                result['agent_tests']=result['tests']
+                result['verification']={'source_changed':source_changed,'flagged_files':flagged,'checks':[]}
+                if workspace is None:
+                    workspace=folder/'verification-workspace';isolation.copy_workspace(worktree,workspace)
+                try:
+                    outcomes=isolation.verify(worktree,workspace,folder,job,deadline,execute_process,checks) if source_changed else []
+                except subprocess.TimeoutExpired:
+                    raise JobTimeout('Jobfristen er nået under de uafhængige tests.')
+                result['verification']['checks']=outcomes
+                result['tests']=[c['name']+': '+('bestået' if c['exit_code']==0 else 'fejlet')+
+                                 (f" ({c['test_count']} tests)" if c['test_count'] is not None else '') for c in outcomes]
+                if not source_changed or not outcomes or any(c['exit_code']!=0 for c in outcomes):
+                    result.update(status='stuck',summary='Runnerens uafhængige kontrol afviste resultatet: '+
+                                  ('ingen kodeændring.' if not source_changed else 'testene bestod ikke.'),branch=branch,base_ref=self.base_ref)
+                    return result
+                validate_issue(self.issue(job['number']),self.owner,'Building')
             if self.command(["git", "status", "--porcelain"], worktree):
                 # Private data må aldrig følge et almindeligt git add med.
                 self.command(["git", "add", "--all"], worktree)
@@ -216,8 +247,14 @@ GODKENDT OPGAVE OG EJERENS KOMMENTARER:\n""" + task
             return {"url": prs[0]["html_url"], "number": prs[0]["number"]}
         issue = self.issue(job["number"])
         validate_issue(issue, self.owner, "Building")
-        body = f"Relateret til #{job['number']}.\n\n" + result["summary"] + "\n\n### Agentens testoplysninger\n" + "\n".join("- " + t for t in result["tests"])
-        body += "\n\nBasic B: dette er agentens egne testoplysninger. Runnerens uafhængige testkontrol hører til Advanced.\n\nIngen automatisk merge. Brugeren gennemgår koden."
+        verified='verification' in result
+        heading='Runnerens faktiske tests' if verified else 'Agentens testoplysninger'
+        body = f"Relateret til #{job['number']}.\n\n" + result["summary"] + '\n\n### '+heading+'\n' + "\n".join("- " + t for t in result["tests"])
+        if verified:
+            flags=result['verification']['flagged_files']
+            if flags:body+='\n\n### Flagged: eksisterende tests eller .github er ændret\n\nGennemgå ændringerne; grønne tests alene godkender ikke opgaven.\n'+'\n'.join('- `'+p.replace('`','')+'`' for p in flags)
+        else:body+='\n\nBasic B: dette er agentens egne testoplysninger. Uafhængig testkontrol er ikke aktiveret for denne kørsel.'
+        body+='\n\nIngen automatisk merge. Brugeren gennemgår koden.'
         bodyfile = self.state_dir / job["job_id"] / "pr-body.md"
         bodyfile.write_text(body)
         self.command(["gh", "pr", "create", "--repo", self.repo, "--head", branch, "--base", self.base_ref,
@@ -340,7 +377,8 @@ def make_server(runner, token, address=("127.0.0.1", 8765)):
                 if method == "GET" and self.path == "/health":
                     with runner.lock:
                         runner.expire()
-                        self.reply(200, {"service": "factory-basic-b", "pid": os.getpid(), "busy": any(not j.get("acknowledged") for j in runner.jobs.values())})
+                        mode='isolated' if getattr(runner.backend,'config',{}).get('isolate_agent') else 'host'
+                        self.reply(200, {"service": "factory-basic-b", "pid": os.getpid(), "busy": any(not j.get("acknowledged") for j in runner.jobs.values()),'mode':mode,'base_ref':getattr(runner.backend,'base_ref','main')})
                     return
                 if not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + token):
                     raise Rejected("HTTP-nøgle mangler eller er forkert.", 401)
