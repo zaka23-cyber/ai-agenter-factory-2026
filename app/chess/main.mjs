@@ -1,4 +1,5 @@
-import { coordinateAt, createStartingPosition, files, ranks } from './board.mjs';
+import { coordinateAt, files, ranks } from './board.mjs';
+import { createGame, legalDestinations, move } from './game.mjs';
 
 const symbols = {
   konge: '♚', dronning: '♛', tårn: '♜', løber: '♝', springer: '♞', bonde: '♟',
@@ -11,8 +12,9 @@ const directions = new Map([
 ]);
 
 const board = document.querySelector('#board');
-const status = document.querySelector('#selection');
-const position = createStartingPosition();
+const status = document.querySelector('#status');
+const selection = document.querySelector('#selection');
+let game = createGame();
 const squares = new Map();
 let tabbable;
 let selected;
@@ -35,30 +37,15 @@ for (const [axis, labels] of [['files', files], ['ranks', ranks]]) {
 for (let row = 0; row < ranks.length; row++) {
   for (let column = 0; column < files.length; column++) {
     const coordinate = coordinateAt(row, column);
-    const piece = position[coordinate];
-    const label = piece ? `${piece.color} ${piece.type}` : 'tomt felt';
     const square = document.createElement('button');
     square.type = 'button';
     square.className = (row + column) % 2 === 0 ? 'square light' : 'square dark';
     square.tabIndex = -1;
-    square.setAttribute('aria-label', `${coordinate}, ${label}`);
-    square.setAttribute('aria-pressed', 'false');
-
-    if (piece) {
-      const symbol = document.createElement('span');
-      symbol.className = `piece ${piece.color}`;
-      symbol.textContent = symbols[piece.type] + '\uFE0E';
-      symbol.setAttribute('aria-hidden', 'true');
-      square.append(symbol);
-    }
 
     square.addEventListener('focus', () => setTabStop(square));
     square.addEventListener('click', () => {
       square.focus();
-      selected?.setAttribute('aria-pressed', 'false');
-      square.setAttribute('aria-pressed', 'true');
-      selected = square;
-      status.textContent = `Valgt felt: ${coordinate} · ${label}`;
+      chooseSquare(coordinate);
     });
     square.addEventListener('keydown', (event) => {
       const direction = directions.get(event.key);
@@ -75,3 +62,63 @@ for (let row = 0; row < ranks.length; row++) {
 }
 
 setTabStop(squares.get('a8'));
+
+render();
+
+document.querySelector('#new-game').addEventListener('click', () => {
+  game = createGame();
+  selected = undefined;
+  setTabStop(squares.get('a8'));
+  render();
+});
+
+function chooseSquare(coordinate) {
+  if (game.end) return;
+
+  if (game.position[coordinate]?.color === game.turn) {
+    selected = selected === coordinate ? undefined : coordinate;
+  } else {
+    if (!selected) return;
+
+    const next = move(game, selected, coordinate);
+    if (next === game) return;
+
+    game = next;
+    selected = undefined;
+  }
+  render();
+}
+
+function render() {
+  const { position, turn, end, inCheck } = game;
+  const player = turn === 'hvid' ? 'Hvid' : 'Sort';
+  let message = `${player} i træk${inCheck ? ' · Skak!' : ''}`;
+  if (end === 'skakmat') message = `Skakmat! ${turn === 'hvid' ? 'Sort' : 'Hvid'} vinder.`;
+  if (end === 'pat') message = 'Pat. Spillet ender uafgjort.';
+  if (status.textContent !== message) status.textContent = message;
+
+  const legal = selected ? legalDestinations(position, turn, selected) : [];
+  const selectionMessage = selected
+    ? `Valgt: ${position[selected].color} ${position[selected].type} på ${selected}. ${legal.length ? `Lovlige felter: ${legal.join(', ')}.` : 'Ingen lovlige træk.'}`
+    : '';
+  if (selection.textContent !== selectionMessage) selection.textContent = selectionMessage;
+
+  for (const [coordinate, square] of squares) {
+    const piece = position[coordinate];
+    const label = piece ? `${piece.color} ${piece.type}` : 'tomt felt';
+    const isLegal = legal.includes(coordinate);
+    square.setAttribute('aria-label', `${coordinate}, ${label}${isLegal ? ', lovligt træk' : ''}`);
+    square.setAttribute('aria-pressed', String(selected === coordinate));
+    square.setAttribute('aria-disabled', String(Boolean(end)));
+    square.classList.toggle('legal', isLegal);
+    square.replaceChildren();
+
+    if (piece) {
+      const symbol = document.createElement('span');
+      symbol.className = `piece ${piece.color}`;
+      symbol.textContent = symbols[piece.type] + '\uFE0E';
+      symbol.setAttribute('aria-hidden', 'true');
+      square.append(symbol);
+    }
+  }
+}
