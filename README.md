@@ -1,67 +1,66 @@
-# AI-agenter: softwarefabrik 2026
+# AI-agenter: softwarefabrik med skak
 
-Individuelt eksamensprojekt: en softwarefabrik, hvor GitHub Issues bliver præciseret af AI, udført af en kodeagent og afleveret som pull requests til min gennemgang.
+En lokal softwarefabrik, hvor GitHub-opgaver bliver præciseret af AI, udført af Codex og afleveret som pull requests. n8n styrer processen, og en Python-runner starter agenten og kontrollerer dens resultat.
 
-**Status: Basic A er afprøvet frem til brugerens kodegennemgang. Basic B's HTTP-runner og n8n-workflows er bygget, og en godkendt opgave er kørt automatisk. Fabrikkens PR'er afventer brugerens gennemgang. Advanced og de øvrige afleveringskrav mangler.**
+**Status 8. december 2026:** Basic A og Basic B er afprøvet. Advanced-fundamentet med isoleret agent og runnerens egne tests er implementeret og brugt på opgave 14. De fem skakopgaver 10–14 er alle kørt, gennemgået af Codex på ejerens vegne, merged og registreret som Done. Brugerens egen gennemgang, forståelse og WISEflow-aflevering står tilbage.
 
 ## Start her
 
-- [n8n på denne Mac](http://localhost:5678)
-- [Repository](https://github.com/zaka23-cyber/ai-agenter-factory-2026)
-- [Opgaver](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues)
-- [Trinvis opsætning](docs/01-opsaetning.md)
-- [Første AI-workflow og GitHub-forbindelse](docs/02-ai-praecisering.md)
-- [Manuel kodeagent i Basic A](docs/04-kodeagent.md)
-- [PR-sporing](docs/04-pr-sporing.md)
-- [HTTP-runner i Basic B](docs/05-http-runner.md)
-- [Plan for eksamen](START-HER.md)
-- [Faktiske resultater og logbog](docs/03-logbog.md)
+- [Rapportudkast, højst fem sider](output/pdf/rapport.pdf) · [redigerbar tekst](docs/rapport.md)
+- [Arkitektur og workflowoversigt](docs/09-arkitektur.md)
+- [Demo og enkle forklaringer til eksamen](docs/10-demo-og-mundtlig.md)
+- [Evaluering af de fem rigtige skakopgaver](docs/11-evaluering.md)
+- [Specifikationsskabelon](templates/specifikation.md) · [AI-prompt](prompts/refinement.md)
+- [Runner og HTTP-kontrakt](runner/README.md) · [isolation og egne tests](docs/08-isolation-og-kontrol.md)
+- [Logbog med historikken](docs/03-logbog.md)
 
-## Det første workflow
+## Kør på den nuværende Mac
 
-`workflows/00-forbindelsestest.json` læser repository og labels fra GitHubs offentlige API og kontrollerer projektets opsætning. Det startes manuelt, ændrer intet på GitHub og kræver ingen token. Det er en forbindelsestest, ikke den færdige fabrik.
+Start Docker Desktop og kør fra denne mappe:
 
-Testen er importeret i n8n og kørt med n8n's Server CLI den 7. december 2026. [Det faktiske kontrolresultat](docs/evidence/00-forbindelsestest.json) viser `setup_verified: true` og ti verificerede labels.
+```sh
+python3 scripts/start_n8n.py
+python3 scripts/start_runner.py
+python3 -m http.server 8080 --bind 127.0.0.1 --directory app/chess
+```
 
-`workflows/01-ai-praecisering.json` bruger AI til at foreslå en specifikation og skriver den som en kommentar på GitHub. Brugeren har indsat en særskilt GitHub-nøgle direkte i n8n. Skriveadgang, gentagen kørsel, genpræcisering og den automatiske tidsplan er afprøvet. Se [guiden til AI-præcisering](docs/02-ai-praecisering.md).
+Åbn [n8n](http://localhost:5678) og [skakspillet](http://localhost:8080). Første gang kræver isolation også `python3 scripts/prepare_isolation.py`. Model-login, GitHub-login og tre n8n-credentials sættes op lokalt; de distribueres ikke i Git. Se [opsætning](docs/01-opsaetning.md), runnerens README og demoen.
 
-[Den første egentlige kodeopgave](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/3) blev godkendt af brugeren, sat til `Building` af n8n og bygget af Codex. [PR 5](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/5) står til brugerens gennemgang. Det er én opgave under gennemløb; afleveringens krav om mindst fem opgaver er endnu ikke opfyldt.
+## De fem opgaver
 
-## De tre workflows i Basic A
+| Issue | Resultat | PR |
+| --- | --- | --- |
+| [10](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/10) | Bræt, 32 brikker og mus/tastatur | [15](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/15) |
+| [11](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/11) | Almindelige regler, skak, mat og pat | [17](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/17) |
+| [12](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/12) | Rokade, en passant og forvandling | [18](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/18) |
+| [13](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/13) | Tre brætfarver med lokal præference | [19](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/19) |
+| [14](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/14) | Gem/hent med validering | [22](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/22) |
 
-| Del | Hvad den gør |
-| --- | --- |
-| Factory 01 | Præciserer idéer og sætter `Ready for approval` |
-| Factory 02 | Vælger én `Approved`-opgave og sætter `Building` |
-| Manuel Codex-start | Bygger på opgavens egen branch og kører lokale tests |
-| Factory 03 | Sætter `Your QA` ved åben PR og `Done` ved merge eller lukket issue |
+Brugeren godkendte de fem konkrete specifikationer samlet. De blev frigivet én ad gangen efter afhængighederne. De første fire brugte Basic B på værten; den sidste brugte den isolerede agent og en separat testcontainer. Tider, faktiske prøver og begrænsninger står i evalueringen. Opsætningsarbejde og simulerede tests tæller ikke som ekstra skakopgaver.
 
-Kun brugeren godkender nye specifikationer og gennemgår kode før merge.
+Skakspillet er for to spillere på samme skærm. Det har de første fem funktioner fra eksamenssidens eksempelliste. Ur, computermodstander, statistik og rating er ikke bygget.
 
-## Automatisering i Basic B
+## Processen
 
-`02-http-start.json` er den automatiske variant af Factory 02. Den reserverer den lokale HTTP-runner, sætter Building og starter Codex i baggrunden. `04-runner-results.json` henter resultatet, håndterer spørgsmål og fejl og anmoder runneren om en pull request ved done. Se [forløbet og afprøvningen](docs/05-http-runner.md).
+Factory 01 præciserer idéer med Claude Sonnet 4.6. Factory 02 reserverer én godkendt opgave og starter HTTP-runneren. Factory 04 indsamler done, question eller stuck, og Factory 03 følger PR'er til Your QA og Done. Polling bruges, fordi GitHub ikke kan kalde en lokal n8n-installation direkte.
 
-[Prøveopgave 7](https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/7) blev godkendt af brugeren og kørt af tidsplanen. Den gav [PR 9](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/9) og står i Your QA. [Runnerens PR 8](https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/8) og prøveopgavens PR afventer brugerens gennemgang; ingen af dem er automatisk merged.
+Kun brugeren godkender nye specifikationer. Agenten får en projektkopi og modeladgang, men ingen GitHub-token eller Docker-socket. Runneren kører faste tests uden netværk, pusher og opretter PR på n8ns anmodning. Fabrikken merger aldrig automatisk. Codex har efter brugerens ønske stået for delegeret teknisk gennemgang; dette er markeret i PR-kommentarerne.
 
-Start runneren med `python3 scripts/start_runner.py`. Den kører på Mac'en, og Docker-n8n bruger host.docker.internal. De aktuelle gennemgangsgrene er ikke merged; den første prøve bruger midlertidigt `--base-ref issue-6`. Standardbasen er main efter brugerens gennemgang.
+## Struktur og kontroller
 
-## Struktur
+`workflows/` indeholder de fire anvendte n8n-JSON-filer og den manuelle Basic A-variant. `workflow-code/` og `scripts/` indeholder deres kilder/generatorer. `runner/` er den lokale HTTP-tjeneste og isolationskode. `app/chess/` er testcasen. `docs/evidence/` indeholder afgrænsede resultater uden credentials eller rå private logs.
 
-| Mappe | Indhold |
-| --- | --- |
-| `workflows/` | n8n-workflows som JSON |
-| `runner/` | Lokal HTTP-runner og kontraktprøver til Basic B |
-| `app/` | Den kommende testcase; case er endnu ikke valgt |
-| `prompts/` | AI-prompten til præcisering |
-| `templates/` | Udkast til specifikationsskabelon |
-| `config/` | Projektindstillinger og labels uden credentials |
-| `scripts/` | Start og kontrol af opsætningen |
-| `workflow-code/` | Gennemgåelige kodekontroller indlejret i AI-workflowet |
-| `docs/` | Opsætning, logbog og evaluering |
+```sh
+node --test app/chess/*.test.mjs
+python3 -m unittest discover -s runner -p 'test_*.py'
+node scripts/verify_refinement.mjs
+node scripts/verify_start.mjs
+node scripts/verify_pr_status.mjs
+node scripts/verify_http_workflows.mjs
+```
 
-Kun jeg godkender nye opgavespecifikationer og gennemgår ændringer før merge. Kodeagenten må ikke sætte `Approved` eller merge sine egne ændringer. Basic B-flowet genkøer en allerede godkendt opgave efter mit svar på et agentspørgsmål, som opgavebeskrivelsen angiver.
+De lokale kontraktprøver bruger fixtures. Rigtige agentkørsler er dokumenteret særskilt. [START-HER.md](START-HER.md) er bevaret som den oprindelige plan fra 7. december, ikke som aktuel status.
 
-## Kilde
+## Aflevering og AI-hjælp
 
-[Eksamen: Final project, version 2](https://vogelsang.github.io/AI-Agenter-E2026-public/projects/factory-project.html)
+[Eksamensopgaven, version 2](https://vogelsang.github.io/AI-Agenter-E2026-public/projects/factory-project.html) kræver et individuelt projekt, offentligt repository, rapport på højst fem sider og demonstration ved den mundtlige prøve. Rapporten er skrevet med Codex som arbejdsgrundlag. Den studerende skal læse, tilpasse og kunne forklare materialet, før rapport og repositorylink afleveres i WISEflow. Ingen automatisk aflevering er foretaget.

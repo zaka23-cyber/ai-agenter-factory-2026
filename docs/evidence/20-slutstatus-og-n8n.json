@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-08",
+  "kind": "live_observations",
+  "issue_states": [
+    {
+      "issue": 10,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/10",
+      "labels": [
+        "Done"
+      ],
+      "state": "open"
+    },
+    {
+      "issue": 11,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/11",
+      "labels": [
+        "Done"
+      ],
+      "state": "open"
+    },
+    {
+      "issue": 12,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/12",
+      "labels": [
+        "Done"
+      ],
+      "state": "open"
+    },
+    {
+      "issue": 13,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/13",
+      "labels": [
+        "Done"
+      ],
+      "state": "open"
+    },
+    {
+      "issue": 14,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/14",
+      "labels": [
+        "Done"
+      ],
+      "state": "open"
+    }
+  ],
+  "n8n": {
+    "start": {
+      "workflow": "Factory2026Start02",
+      "execution_id": 1298,
+      "started_at_local": "2026-12-08T18:06:02+01:00",
+      "duration_seconds": 3.727,
+      "status": "Succeeded",
+      "trigger": "Hvert minut",
+      "observed_in_browser": true
+    },
+    "result": {
+      "workflow": "Factory2026Results04",
+      "execution_id": 1305,
+      "started_at_local": "2026-12-08T18:08:29+01:00",
+      "duration_seconds": 8.331,
+      "status": "Succeeded",
+      "observed_in_browser": true
+    },
+    "result_effects": {
+      "pr": 22,
+      "job_acknowledged": true,
+      "independent_checks_passed": true
+    }
+  },
+  "runtime": {
+    "mode": "isolated",
+    "base_ref": "main",
+    "agent_and_test_containers_removed": true,
+    "gateway_running": true
+  },
+  "review": "Teknisk Codex-gennemgang på ejerens vegne, efter brugerens udtrykkelige godkendelse af de fem specifikationer. Ingen foregivet personlig kodegennemgang.",
+  "handoff": "Rapport og demo er arbejdsgrundlag. Egen forståelse, personlig gennemgang og WISEflow-aflevering ligger hos den studerende."
+}

@@ -1,5 +1,7 @@
 # Fra manuel start til HTTP-runner
 
+> Guiden beskriver også tidligere etaper. Aktuel status og den nuværende opsætning står i [README](../README.md), [isolation](08-isolation-og-kontrol.md) og [evalueringen](11-evaluering.md).
+
 Basic B bygger videre på Basic A. Codex startes nu af en lokal Python-tjeneste, som n8n kalder over HTTP. Tjenesten bruger den adgang, der allerede er afprøvet med Codex CLI og GitHub CLI. Den kræver ingen ny modelkonto.
 
 ```mermaid

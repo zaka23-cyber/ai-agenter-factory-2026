@@ -1,4 +1,6 @@
-# Startplan til eksamen: din softwarefabrik
+# Oprindelig startplan, 7. december 2026
+
+**Historisk dokument.** Aktuel status står i [README](README.md) og [evalueringen](docs/11-evaluering.md). Skak blev valgt, de fem opgaver blev godkendt, og planen nedenfor er siden gennemført til det dokumenterede niveau. Quizzen blev ikke valgt.
 
 Udarbejdet 7. december 2026 ud fra [opgavebeskrivelsen, version 2 fra 25. november](https://vogelsang.github.io/AI-Agenter-E2026-public/projects/factory-project.html).
 

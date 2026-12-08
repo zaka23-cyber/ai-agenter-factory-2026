@@ -1,6 +1,6 @@
-# Udkast til specifikationsskabelon
+# Specifikationsskabelon
 
-Denne skabelon skal gennemgås og tilpasses af den studerende, før den bliver en del af AI-trinnets prompt. Den er endnu ikke afprøvet.
+De syv sektioner bruges i [AI-prompten](../prompts/refinement.md), hvor de har faste JSON-felter. Workflowet validerer svaret og skriver en Markdown-kommentar. Skabelonen er afprøvet på issue 1 og skakopgaverne 10–14. Den studerende skal kunne forklare valgene; AI-forslaget er aldrig en godkendelse.
 
 ## Formål
 
@@ -29,3 +29,9 @@ Hvad skal brugeren afklare før godkendelse?
 ## Forslag til afprøvning
 
 Hvordan kan resultatet kontrolleres? Dette er planlagte tests, ikke udførte tests.
+
+## Hvorfor disse felter?
+
+Formål forklarer nytten, mens ændring beskriver arbejdet. Afgrænsning holder en lille opgave lille. Afhængigheder forhindrer eksempelvis, at gem/hent bygges før skakreglerne. Acceptkriterier gør gennemgangen konkret. Spørgsmål giver plads til at stoppe, og testforslag fortæller, hvordan vi senere kan kontrollere resultatet.
+
+JSON-felterne er `formaal`, `aendring`, `afgraensning`, `afhaengigheder`, `acceptkriterier`, `spoergsmaal` og `testforslag`. Prompt og validator er den kørbare kontrakt; denne fil er den læsbare udgave.

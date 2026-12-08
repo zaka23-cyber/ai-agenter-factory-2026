@@ -1,5 +1,7 @@
 # Teknisk gennemgang den 8. december 2026
 
+> Guiden beskriver også tidligere etaper. Aktuel status og den nuværende opsætning står i [README](../README.md), [isolation](08-isolation-og-kontrol.md) og [evalueringen](11-evaluering.md).
+
 Brugeren bad Codex om at fortsætte arbejdet på sine vegne. Den tekniske gennemgang her er udført af Codex. Den er ikke dokumentation for, at brugeren personligt har læst hver ændring. Det er vigtigt at skelne mellem de to forhold i eksamensrapporten.
 
 ## PR 5: manuel start og PR-sporing

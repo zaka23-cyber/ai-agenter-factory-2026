@@ -1,0 +1,47 @@
+[
+  {
+    "issue": 10,
+    "pr": 15,
+    "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/15",
+    "head_sha": "347d0a57a7f15a4f17fc21925692bf2403f90a66",
+    "merge_sha": "211ef8593c2ffc1c25918ce9a9afc24afc6d3282",
+    "merged": true,
+    "merged_at": "2026-12-08T16:43:51Z"
+  },
+  {
+    "issue": 11,
+    "pr": 17,
+    "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/17",
+    "head_sha": "c5bf927ef0f51ff4bd44daa87e7c134986c913e9",
+    "merge_sha": "f3bffcac04c320ecbae628b7a97e16492cbc1d9f",
+    "merged": true,
+    "merged_at": "2026-12-08T16:48:54Z"
+  },
+  {
+    "issue": 12,
+    "pr": 18,
+    "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/18",
+    "head_sha": "18b39bec0774d5e9a8dafcb0aa0b5275c90449c6",
+    "merge_sha": "70f696c608e869363d4fd62e9e72b0fb4a1fc8a6",
+    "merged": true,
+    "merged_at": "2026-12-08T16:54:12Z"
+  },
+  {
+    "issue": 13,
+    "pr": 19,
+    "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/19",
+    "head_sha": "0ba799880972c767d77e9384613e4fb75a4790ff",
+    "merge_sha": "55c30237aea1f1e19e4a027ef5162759cc7151dd",
+    "merged": true,
+    "merged_at": "2026-12-08T17:04:43Z"
+  },
+  {
+    "issue": 14,
+    "pr": 22,
+    "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/22",
+    "head_sha": "ecffc0866ec07228afd5032c3ce38802a0ef487c",
+    "merge_sha": "80d652a33331e1e4602c80461d052876bca2daa2",
+    "merged": true,
+    "merged_at": "2026-12-08T17:10:17Z"
+  }
+]
