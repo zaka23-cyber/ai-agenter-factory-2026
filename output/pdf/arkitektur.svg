@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="503.27559055118115" height="195" preserveAspectRatio="xMinYMin meet" viewBox="0 0 503 195" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="503.27559055118115" height="195"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-195)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="151" width="134" height="36" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="53.4955" y="172.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,344) scale(1,-1)">Bruger</text>
+			<text x="27.976" y="160.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,320) scale(1,-1)">idé og godkendelse</text>
+			<rect x="185" y="151" width="134" height="36" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="237.996" y="172.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,344) scale(1,-1)">GitHub</text>
+			<text x="211.2345" y="160.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,320) scale(1,-1)">issues, labels og PR</text>
+			<rect x="370" y="151" width="133" height="36" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="409.2345" y="172.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,344) scale(1,-1)">Gennemgang</text>
+			<text x="407.7405" y="160.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,320) scale(1,-1)">manuel merge</text>
+			<path d="M 134,169 L 185,169 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="185 169, 181 166, 181 172" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 319,169 L 370,169 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="370 169, 366 166, 366 172" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<rect x="0" y="84" width="134" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="59.494" y="107.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,214) scale(1,-1)">n8n</text>
+			<text x="39.748000000000005" y="95.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,190) scale(1,-1)">fire workflows</text>
+			<rect x="185" y="84" width="134" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="221.238" y="107.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,214) scale(1,-1)">Runner på Mac</text>
+			<text x="223.992" y="95.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,190) scale(1,-1)">kø, Git og frist</text>
+			<rect x="370" y="84" width="133" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="403.9875" y="107.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,214) scale(1,-1)">Ny testcontainer</text>
+			<text x="391.977" y="95.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,190) scale(1,-1)">uden netværk og login</text>
+			<path d="M 252,151 L 252,124 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="252 124, 249 128, 255 128" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 134,104 L 185,104 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="185 104, 181 101, 181 107" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 319,104 L 370,104 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="370 104, 366 101, 366 107" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 67,151 L 67,124 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="67 124, 64 128, 70 128" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<rect x="0" y="14" width="134" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="29.7265" y="37.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,74) scale(1,-1)">Claude Sonnet 4.6</text>
+			<text x="26.4865" y="25.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,50) scale(1,-1)">specifikationsforslag</text>
+			<rect x="185" y="14" width="134" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="218.988" y="37.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,74) scale(1,-1)">Codex-container</text>
+			<text x="216.7335" y="25.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,50) scale(1,-1)">projektkopi og diff</text>
+			<rect x="370" y="14" width="133" height="40" rx="4" ry="0" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(92%,94%,90%); fill-rule: evenodd;"/>
+			<text x="407.4885" y="37.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,74) scale(1,-1)">Modelgateway</text>
+			<text x="406.737" y="25.0" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,23%,19%); stroke:none;" transform="translate(0,50) scale(1,-1)">kun gpt-6.2-sol</text>
+			<path d="M 67,84 L 67,54 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="67 54, 64 58, 70 58" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 252,84 L 252,54 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="252 54, 249 58, 255 58" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+			<path d="M 319,34 L 370,34 Z" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 0.8;"/>
+			<polygon points="370 34, 366 31, 366 37" style="stroke: rgb(14%,23%,19%); stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,23%,19%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>

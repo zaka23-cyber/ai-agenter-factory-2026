@@ -1,5 +1,7 @@
 # Opsætning på denne Mac
 
+> Guiden beskriver også tidligere etaper. Aktuel status og den nuværende opsætning står i [README](../README.md), [isolation](08-isolation-og-kontrol.md) og [evalueringen](11-evaluering.md).
+
 ## n8n
 
 Vi genbruger den eksisterende Docker-container `n8n`, version 2.41.5. Den gemmer sine data i volumen `n8n_data` og er tilgængelig på [http://localhost:5678](http://localhost:5678). Porten er bundet til denne Mac på 127.0.0.1.

@@ -1,5 +1,7 @@
 # Factory 03 – PR-sporing
 
+> Guiden beskriver også tidligere etaper. Aktuel status og den nuværende opsætning står i [README](../README.md), [isolation](08-isolation-og-kontrol.md) og [evalueringen](11-evaluering.md).
+
 Gennemgå og importér `workflows/03-pr-status.json` upubliceret. Kontrollér, at issue-trinene bruger den eksisterende GitHub-credential `FactoryGithub2026`. Listen over offentlige pull requests læses uden credential.
 
 Kør workflowet manuelt med et issue, hvor du forventer en labelændring. Den manuelle kørsel kan skrive til GitHub. Kontrollér resultatet, før du publicerer workflowet til polling hvert andet minut. Undgå manuelle kørsler, mens tidsplanen er aktiv.

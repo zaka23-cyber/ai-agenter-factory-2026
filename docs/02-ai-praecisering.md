@@ -1,5 +1,7 @@
 # Første AI-workflow: præcisering af GitHub-issues
 
+> Guiden beskriver også tidligere etaper. Aktuel status og den nuværende opsætning står i [README](../README.md), [isolation](08-isolation-og-kontrol.md) og [evalueringen](11-evaluering.md).
+
 ## Hvad workflowet gør
 
 [Factory 01 - AI præcisering](http://localhost:5678/workflow/Factory2026Refine01) læser mine GitHub-issues og foreslår en specifikation med formål, ændring, afgrænsning, afhængigheder, acceptkriterier, spørgsmål og testforslag.

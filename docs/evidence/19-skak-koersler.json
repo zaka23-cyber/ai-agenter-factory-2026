@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-08",
+  "kind": "five_real_factory_tasks",
+  "approval_comment": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/10#issuecomment-7523773582",
+  "tasks": [
+    {
+      "issue": 10,
+      "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/10",
+      "pr": 15,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/15",
+      "head_sha": "347d0a57a7f15a4f17fc21925692bf2403f90a66",
+      "merge_sha": "211ef8593c2ffc1c25918ce9a9afc24afc6d3282",
+      "merged": true,
+      "merged_at": "2026-12-08T16:43:51Z",
+      "started_at_utc": "2026-12-08T16:39:05.659793+00:00",
+      "stopped_at_utc": "2026-12-08T16:40:44.375079+00:00",
+      "duration_seconds": 98.715,
+      "status": "done",
+      "execution_mode": "host",
+      "agent_tests": [
+        "node --test i app/chess: 4 bestået.",
+        "Simuleret DOM-kontrol af felter, brikker, koordinater, klik og piletaster bestået.",
+        "JavaScript-syntakskontrol og git diff --check bestået."
+      ],
+      "independent_runner_verification": null,
+      "operator_node_tests": 4,
+      "operator_browser_check": "64 felter, 32 brikker, tastaturvalg og 375 px uden vandret scroll.",
+      "reviewed_by": "Codex, delegeret af ejeren; ikke foregivet personlig kodegennemgang",
+      "acknowledged": true
+    },
+    {
+      "issue": 11,
+      "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/11",
+      "pr": 17,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/17",
+      "head_sha": "c5bf927ef0f51ff4bd44daa87e7c134986c913e9",
+      "merge_sha": "f3bffcac04c320ecbae628b7a97e16492cbc1d9f",
+      "merged": true,
+      "merged_at": "2026-12-08T16:48:54Z",
+      "started_at_utc": "2026-12-08T16:44:06.231694+00:00",
+      "stopped_at_utc": "2026-12-08T16:45:53.684503+00:00",
+      "duration_seconds": 107.453,
+      "status": "done",
+      "execution_mode": "host",
+      "agent_tests": [
+        "Alle 12 Node-tests bestod.",
+        "Optælling fra startstillingen gav de forventede 20, 400 og 8.902 trækforløb efter henholdsvis ét, to og tre halvtræk.",
+        "Syntakskontrol af main.mjs og git diff --check bestod."
+      ],
+      "independent_runner_verification": null,
+      "operator_node_tests": 12,
+      "operator_browser_check": "Ulovligt træk bevarede brættet; e2-e4 og e7-e5 skiftede tur, og Nyt spil nulstillede. Uafhængig træktælling gav 20 og 400.",
+      "reviewed_by": "Codex, delegeret af ejeren; ikke foregivet personlig kodegennemgang",
+      "acknowledged": true
+    },
+    {
+      "issue": 12,
+      "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/12",
+      "pr": 18,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/18",
+      "head_sha": "18b39bec0774d5e9a8dafcb0aa0b5275c90449c6",
+      "merge_sha": "70f696c608e869363d4fd62e9e72b0fb4a1fc8a6",
+      "merged": true,
+      "merged_at": "2026-12-08T16:54:12Z",
+      "started_at_utc": "2026-12-08T16:49:05.701509+00:00",
+      "stopped_at_utc": "2026-12-08T16:50:58.957510+00:00",
+      "duration_seconds": 113.256,
+      "status": "done",
+      "execution_mode": "host",
+      "agent_tests": [
+        "node --test app/chess/*.test.mjs — 28 bestået, 0 fejlet. Dækker særtræk, almindelige træk, skakmat og pat.",
+        "node --check app/chess/main.mjs — bestået.",
+        "git diff --check — bestået."
+      ],
+      "independent_runner_verification": null,
+      "operator_node_tests": 28,
+      "operator_browser_check": "Rokade, forvandling til springer og en passant gennemført i browseren.",
+      "reviewed_by": "Codex, delegeret af ejeren; ikke foregivet personlig kodegennemgang",
+      "acknowledged": true
+    },
+    {
+      "issue": 13,
+      "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/13",
+      "pr": 19,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/19",
+      "head_sha": "0ba799880972c767d77e9384613e4fb75a4790ff",
+      "merge_sha": "55c30237aea1f1e19e4a027ef5162759cc7151dd",
+      "merged": true,
+      "merged_at": "2026-12-08T17:04:43Z",
+      "started_at_utc": "2026-12-08T16:55:06.230258+00:00",
+      "stopped_at_utc": "2026-12-08T16:56:07.207257+00:00",
+      "duration_seconds": 60.977,
+      "status": "done",
+      "execution_mode": "host",
+      "agent_tests": [
+        "Alle 31 lokale tests bestod, herunder de eksisterende motortests og tre nye tests af farvepræferencen.",
+        "Syntakskontrol af main.mjs og git diff --check bestod.",
+        "Manuel browserkontrol er beskrevet i app/chess/README.md. Tastaturbetjening og visuel kontrast er endnu ikke kontrolleret i en browser."
+      ],
+      "independent_runner_verification": null,
+      "operator_node_tests": 31,
+      "operator_browser_check": "Alle tre temaer virkede uden ændring af brikker eller tur; blå blev gendannet efter reload.",
+      "reviewed_by": "Codex, delegeret af ejeren; ikke foregivet personlig kodegennemgang",
+      "acknowledged": true
+    },
+    {
+      "issue": 14,
+      "issue_url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/issues/14",
+      "pr": 22,
+      "url": "https://github.com/zaka23-cyber/ai-agenter-factory-2026/pull/22",
+      "head_sha": "ecffc0866ec07228afd5032c3ce38802a0ef487c",
+      "merge_sha": "80d652a33331e1e4602c80461d052876bca2daa2",
+      "merged": true,
+      "merged_at": "2026-12-08T17:10:17Z",
+      "started_at_utc": "2026-12-08T17:06:05.759925+00:00",
+      "stopped_at_utc": "2026-12-08T17:07:40.789418+00:00",
+      "duration_seconds": 95.029,
+      "status": "done",
+      "execution_mode": "isolated",
+      "agent_tests": [
+        "node --test app/chess/*.test.mjs — alle 36 tests bestod, inklusive de eksisterende motortests.",
+        "git diff --check — bestod."
+      ],
+      "independent_runner_verification": {
+        "source_changed": true,
+        "flagged_files": [],
+        "checks": [
+          {
+            "name": "Skakmotor",
+            "exit_code": 0,
+            "test_count": 36
+          },
+          {
+            "name": "Runner",
+            "exit_code": 0,
+            "test_count": 26
+          },
+          {
+            "name": "Workflowkontrakt",
+            "exit_code": 0,
+            "test_count": null
+          }
+        ]
+      },
+      "operator_node_tests": 36,
+      "operator_browser_check": "Manglende spil gav besked. Gem, Nyt spil, Hent og reload/hent genskabte stilling og tur; tema forblev separat, og en passant virkede efter hentning.",
+      "reviewed_by": "Codex, delegeret af ejeren; ikke foregivet personlig kodegennemgang",
+      "acknowledged": true
+    }
+  ],
+  "metrics": {
+    "jobs": 5,
+    "done_first_run": 5,
+    "questions": 0,
+    "stuck": 0,
+    "isolated_jobs": 1,
+    "host_jobs": 4,
+    "mean_job_seconds": 95.086,
+    "median_job_seconds": 98.715
+  },
+  "limits": [
+    "Varighed er start til agent- og runnerstop, uden kø, polling og efterfølgende gennemgang.",
+    "Spørgsmål, fejl og timeout er testet med fixtures; ikke foregivet som disse fem rigtige jobs.",
+    "Kun opgave 14 brugte Advanced. De fire første blev kørt i Basic B."
+  ]
+}

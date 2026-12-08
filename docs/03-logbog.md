@@ -118,3 +118,19 @@ Brugeren bad om HTTP-runneren. Eksamenssidens krav til asynkron start, spørgsm�
 Brugeren bad Codex om at fortsætte arbejdet på sine vegne. PR 5, 8 og 9 blev gennemgået teknisk af Codex. Gennemgangen registreres som Codex-arbejde, ikke som brugerens personlige kodegennemgang.
 
 Runnerens timeout-besked blev rettet, så en kort API-timeout ikke påstås at være en overskridelse af 30 minutter. En eksisterende worktree kontrolleres også mod det rigtige repository. Tre nye regressionstests bestod sammen med de eksisterende: 19 Python-tests, 12 resultat-/svarkontroller og 31 tidligere kontroller. Se [gennemgangen](07-gennemgang.md).
+
+## 8. december 2026: fem skakopgaver og Advanced
+
+Brugeren valgte skakspillet og godkendte de fem konkrete specifikationer i issue 10–14 samlet. Opgaverne blev frigivet én ad gangen. Issuebeskrivelserne var godkendelsesgrundlaget; ekstra ønsker i et AI-forslag udvidede ikke omfanget.
+
+PR 5, 8 og 9 blev merged efter delegeret teknisk gennemgang. De fem skakopgaver gav PR 15, 17, 18, 19 og 22. Alle er merged, og Factory 03 har registreret Done. Hver skakændring fik kodegennemgang, genkørsel af relevante lokale tests og en rigtig browserprøve. Se evalueringen for detaljer og præcise begrænsninger.
+
+PR 20 indførte Advanced: en agentcontainer med kun projektkopi og modelgateway, samt en ny testcontainer uden netværk og credentials. Modelsmoke og netværksprøve bestod. En bevidst fejlet testfixture blev afvist. Disse er tekniske prøver, ikke ekstra agentopgaver.
+
+Den ledige host-runner blev stoppet og erstattet af den isolerede opsætning med uændret lokal HTTP-nøgle og base main. Det opdaterede Factory 04 blev gennemgået, importeret og publiceret. Den rigtige opgave 14 blev startet af Factory 02, kørsel 1298 kl. 18:06:02 dansk tid, Succeeded på 3,727 sekunder. Agent og uafhængige tests stoppede efter 95,0 sekunder. Factory 04, kørsel 1305 kl. 18:08:29, Succeeded på 8,331 sekunder, afleverede PR 22 og kvitterede jobbet. Begge n8n-resultater blev læst i browseren.
+
+Runneren kørte selv 36 skaktests, 26 Python-tests og workflowkontrakten for opgave 14. Alle bestod. Ingen eksisterende tests eller .github blev ændret, og derfor intet Flagged. Gem/hent blev derefter prøvet i browseren, også efter reload og med en passant. PR 22 blev merged efter delegeret gennemgang.
+
+Rapportudkast, arkitektur, demo og afgrænset evidens blev samlet som manuel operatøropgave 21. Den tæller ikke som en ekstra fabriksopgave. Den efterladte startscriptkontrol fra Advanced blev taget med her. Brugerens ønske om enkelt mundtligt sprog blev fulgt med korte forklaringer og et tydeligt markeret forslag til refleksion. Personlige erfaringer er ikke opfundet.
+
+Den studerendes egen gennemgang, forståelse og WISEflow-aflevering er ikke foregivet som gennemført. Der er ikke bygget skakur, computermodstander, statistik eller rating.
