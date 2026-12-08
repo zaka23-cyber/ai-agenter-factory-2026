@@ -1,5 +1,6 @@
 import { coordinateAt, files, ranks } from './board.mjs';
 import { createGame, legalDestinations, move, promote, promotionTypes } from './game.mjs';
+import { loadBoardTheme, saveBoardTheme } from './board-theme.mjs';
 
 const symbols = {
   konge: '♚', dronning: '♛', tårn: '♜', løber: '♝', springer: '♞', bonde: '♟',
@@ -12,6 +13,14 @@ const directions = new Map([
 ]);
 
 const board = document.querySelector('#board');
+const boardTheme = document.querySelector('#board-theme');
+boardTheme.value = loadBoardTheme();
+board.dataset.theme = boardTheme.value;
+boardTheme.addEventListener('change', () => {
+  board.dataset.theme = boardTheme.value;
+  saveBoardTheme(boardTheme.value);
+});
+
 const status = document.querySelector('#status');
 const selection = document.querySelector('#selection');
 const promotion = document.querySelector('#promotion');
@@ -132,6 +141,7 @@ function render() {
     square.setAttribute('aria-pressed', String(selected === coordinate));
     square.setAttribute('aria-disabled', String(Boolean(end)));
     square.classList.toggle('legal', isLegal);
+    square.classList.toggle('in-check', Boolean(inCheck && piece?.type === 'konge' && piece.color === turn));
     square.replaceChildren();
 
     if (piece) {

@@ -16,3 +16,9 @@ Kør testene fra skakmappen:
 cd app/chess
 node --test
 ```
+
+### Manuel browserkontrol af brætfarver
+
+1. Vælg bonden på e2. Brug Tab til **Brætfarve**, og vælg hver farve med piletasterne. Kontrollér, at den valgte farve vises i feltet, at brikkerne står samme sted, og at e2 stadig er valgt med e3 og e4 markeret. Status skal fortsat vise **Hvid i træk**.
+2. Spil f2–f3, e7–e5, g2–g4 og d8–h4. Skift mellem alle tre farver, og kontrollér, at kongen på e1 fremhæves tydeligt, og at status stadig viser skakmat.
+3. Genindlæs siden efter hvert farvevalg, og kontrollér, at farven gendannes. Fjern derefter nøglen `chess.boardTheme` i browserens udviklerværktøjer, og genindlæs for at kontrollere standardfarven.
