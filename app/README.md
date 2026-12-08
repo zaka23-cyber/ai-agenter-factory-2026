@@ -1,3 +1,3 @@
 # Fabrikkens testcase
 
-Case er endnu ikke valgt. Forslag: en studiequiz om AI-agenter eller skakspillet fra opgaven. Appens funktioner skal bygges gennem dokumenterede issues og pull requests, når fabrikken kan køre opgaver.
+[Skakspillet](chess/README.md) er fabrikkens testcase. Første del viser brættet, startopstillingen og det valgte felt.
