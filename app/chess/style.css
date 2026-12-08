@@ -117,6 +117,27 @@ p {
 
 #new-game {
   margin-left: 1.5rem;
+}
+
+#new-game,
+#promotion button {
   padding: .5em .9em;
   font: inherit;
+}
+
+#promotion {
+  color: inherit;
+  background: #f7f6ef;
+  border: 1px solid #435b48;
+}
+
+#promotion h2 {
+  margin: 0 0 .75rem;
+  font-size: 1.25rem;
+}
+
+#promotion-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
 }
