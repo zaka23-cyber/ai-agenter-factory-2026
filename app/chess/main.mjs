@@ -1,6 +1,7 @@
 import { coordinateAt, files, ranks } from './board.mjs';
 import { createGame, legalDestinations, move, promote, promotionTypes } from './game.mjs';
 import { loadBoardTheme, saveBoardTheme } from './board-theme.mjs';
+import { loadGame, saveGame } from './game-storage.mjs';
 
 const symbols = {
   konge: '♚', dronning: '♛', tårn: '♜', løber: '♝', springer: '♞', bonde: '♟',
@@ -23,6 +24,8 @@ boardTheme.addEventListener('change', () => {
 
 const status = document.querySelector('#status');
 const selection = document.querySelector('#selection');
+const saveButton = document.querySelector('#save-game');
+const storageStatus = document.querySelector('#storage-status');
 const promotion = document.querySelector('#promotion');
 const promotionChoices = document.querySelector('#promotion-choices');
 let game = createGame();
@@ -98,6 +101,22 @@ document.querySelector('#new-game').addEventListener('click', () => {
   game = createGame();
   selected = undefined;
   setTabStop(squares.get('a8'));
+  storageStatus.textContent = '';
+  render();
+});
+
+saveButton.addEventListener('click', () => {
+  storageStatus.textContent = saveGame(game);
+});
+
+document.querySelector('#load-game').addEventListener('click', () => {
+  const { game: restored, message } = loadGame();
+  storageStatus.textContent = message;
+  if (!restored) return;
+
+  game = restored;
+  selected = undefined;
+  setTabStop(squares.get('a8'));
   render();
 });
 
@@ -114,12 +133,14 @@ function chooseSquare(coordinate) {
 
     game = next;
     selected = undefined;
+    storageStatus.textContent = '';
   }
   render();
   if (game.pendingPromotion) promotion.showModal();
 }
 
 function render() {
+  saveButton.disabled = Boolean(game.pendingPromotion);
   const { position, turn, end, inCheck } = game;
   const player = turn === 'hvid' ? 'Hvid' : 'Sort';
   let message = `${player} i træk${inCheck ? ' · Skak!' : ''}`;
