@@ -11,7 +11,7 @@ import unittest
 import urllib.error
 import urllib.request
 sys.path.insert(0,str(Path(__file__).parent))
-from server import Runner, Rejected, make_server, validate_result, execute_process
+from server import Runner, Rejected, JobTimeout, CodexBackend, make_server, validate_result, execute_process
 
 def result(status='done'):
     return dict(status=status,summary='Lokal test',tests=['Fixture kontrolleret'],questions=['Hvilken farve?'] if status=='question' else [],files_changed=['app/demo.txt'])
@@ -100,8 +100,29 @@ class RunnerTests(unittest.TestCase):
         self.backend.output=RuntimeError('PRIVATE_ERROR');self.start_job();job=self.finished()
         self.assertEqual(job['state'],'stuck');self.assertNotIn('PRIVATE_ERROR',json.dumps(job))
     def test_timeout_status(self):
-        self.backend.output=subprocess.TimeoutExpired('codex',1800);self.start_job()
+        self.backend.output=JobTimeout('Jobfrist');self.start_job()
         self.assertIn('30 minutter',self.finished()['result']['summary'])
+    def test_short_command_timeout_does_not_claim_thirty_minutes(self):
+        self.backend.output=subprocess.TimeoutExpired('gh',30);self.start_job()
+        job=self.finished()
+        self.assertEqual(job['state'],'stuck')
+        self.assertNotIn('30 minutter',job['result']['summary'])
+    def test_job_deadline_blocks_new_commands(self):
+        backend=object.__new__(CodexBackend);backend.root=Path(self.temp.name);backend.deadline=time.monotonic()-1
+        with self.assertRaises(JobTimeout):backend.command(['must-not-run'])
+    def test_worktree_must_belong_to_same_repository(self):
+        folder=Path(self.temp.name);root=folder/'root';other=folder/'other'
+        for path in [root,other]:
+            path.mkdir()
+            subprocess.run(['git','init','-q','--initial-branch=issue-7',str(path)],check=True)
+            (path/'file.txt').write_text('test')
+            subprocess.run(['git','add','file.txt'],cwd=path,check=True)
+            subprocess.run(['git','-c','user.name=Test','-c','user.email=test@example.test','commit','-qm','Initial'],cwd=path,check=True)
+        backend=object.__new__(CodexBackend);backend.root=root;backend.deadline=None
+        with self.assertRaisesRegex(ValueError,'andet Git-repository'):backend.validate_worktree(other,'issue-7')
+        worktree=folder/'valid-worktree'
+        subprocess.run(['git','worktree','add','-qb','issue-8',str(worktree)],cwd=root,check=True)
+        backend.validate_worktree(worktree,'issue-8')
     def test_reservation_expiry(self):
         job=self.runner.reserve(7);self.runner.jobs[job['job_id']]['reserved_epoch']-=121
         self.assertEqual(self.runner.pending()[0]['state'],'stuck')

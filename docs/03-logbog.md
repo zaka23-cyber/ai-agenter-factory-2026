@@ -112,3 +112,9 @@ Brugeren bad om HTTP-runneren. Eksamenssidens krav til asynkron start, spørgsm�
 - Ved den afsluttende gennemgang blev nøglen, køen og serverlåsen samlet i hovedcheckoutets private mappe, så en start fra et andet worktree ikke opretter en ny nøgle. Tjenesten blev genstartet med uændret nøgle. Docker-healthcheck og autentificeret resultatkald gav begge HTTP 200; køen var tom. Operatøren rettede den ene sætning om logplacering i prøveopgavens vejledning og pushede rettelsen til samme PR.
 
 [Basic B-guiden](05-http-runner.md) samler arkitekturen og [evidens 13–15](evidence/15-http-n8n-forloeb.json). Der er nu en rigtig automatisk opgave frem til kodegennemgang. Prøveopgaven og runneren er ikke merged. Der er ikke fem færdige opgaver, og der er endnu ingen valgt og bygget app-case. Advanced mangler fortsat containerisolering og runnerens uafhængige testkørsel.
+
+## 8. december 2026: delegeret teknisk gennemgang
+
+Brugeren bad Codex om at fortsætte arbejdet på sine vegne. PR 5, 8 og 9 blev gennemgået teknisk af Codex. Gennemgangen registreres som Codex-arbejde, ikke som brugerens personlige kodegennemgang.
+
+Runnerens timeout-besked blev rettet, så en kort API-timeout ikke påstås at være en overskridelse af 30 minutter. En eksisterende worktree kontrolleres også mod det rigtige repository. Tre nye regressionstests bestod sammen med de eksisterende: 19 Python-tests, 12 resultat-/svarkontroller og 31 tidligere kontroller. Se [gennemgangen](07-gennemgang.md).

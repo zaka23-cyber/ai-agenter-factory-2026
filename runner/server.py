@@ -19,6 +19,10 @@ STATES = {"Ideas", "Refining", "Ready for approval", "Approved", "Building", "Wa
 TERMINAL = {"done", "question", "stuck"}
 
 
+class JobTimeout(TimeoutError):
+    """Hele jobfristen er nået, ikke blot et enkelt langsomt API-kald."""
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -109,9 +113,21 @@ class CodexBackend:
         if getattr(self, "deadline", None) is not None:
             remaining = self.deadline - time.monotonic()
             if remaining <= 0:
-                raise subprocess.TimeoutExpired("runner-job", 1800)
+                raise JobTimeout("Jobfristen på 30 minutter er nået.")
             timeout = min(timeout, remaining)
-        return subprocess.check_output(args, cwd=cwd or self.root, text=True, stderr=subprocess.PIPE, timeout=timeout).strip()
+        try:
+            return subprocess.check_output(args, cwd=cwd or self.root, text=True, stderr=subprocess.PIPE, timeout=timeout).strip()
+        except subprocess.TimeoutExpired:
+            if getattr(self, "deadline", None) is not None and time.monotonic() >= self.deadline:
+                raise JobTimeout("Jobfristen på 30 minutter er nået.")
+            raise
+
+    def validate_worktree(self, worktree, branch):
+        if self.command(["git", "branch", "--show-current"], worktree) != branch:
+            raise ValueError("Worktree har en anden branch.")
+        common = ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"]
+        if Path(self.command(common, worktree)).resolve() != Path(self.command(common)).resolve():
+            raise ValueError("Worktree tilhører et andet Git-repository.")
 
     def gh(self, endpoint):
         return json.loads(self.command(["gh", "api", endpoint]))
@@ -141,8 +157,7 @@ class CodexBackend:
             exists = subprocess.run(["git", "show-ref", "--verify", "--quiet", "refs/heads/" + branch], cwd=self.root).returncode == 0
             args = ["git", "worktree", "add", str(worktree), branch] if exists else ["git", "worktree", "add", "-b", branch, str(worktree), "origin/" + self.base_ref]
             self.command(args)
-        if self.command(["git", "branch", "--show-current"], worktree) != branch:
-            raise ValueError("Worktree har en anden branch.")
+        self.validate_worktree(worktree, branch)
         # Spørgsmålsrunder fortsætter på samme branch og bevarer agentens ufærdige filer.
         previous = sorted(self.state_dir.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)
         known = any(json.loads(p.read_text()).get("number") == job["number"] and p.parent.name != job["job_id"] for p in previous)
@@ -165,7 +180,10 @@ GODKENDT OPGAVE OG EJERENS KOMMENTARER:\n""" + task
                 "--output-schema", str(self.root / "config/agent-result.schema.json"), "--output-last-message", str(folder / "result.json"),
                 "-C", str(worktree), "-c", 'approval_policy="never"', "-c", "sandbox_workspace_write.network_access=false",
                 "-c", 'shell_environment_policy.inherit="core"', "-c", "shell_environment_policy.ignore_default_excludes=false", "-"]
-        code = execute_process(args, worktree, folder, max(0.01, deadline - time.monotonic()), prompt)
+        try:
+            code = execute_process(args, worktree, folder, max(0.01, deadline - time.monotonic()), prompt)
+        except subprocess.TimeoutExpired:
+            raise JobTimeout("Jobfristen på 30 minutter er nået.")
         if code:
             raise ValueError(f"Codex afsluttede med kode {code}. Se den private log.")
         result = validate_result(json.loads((folder / "result.json").read_text()))
@@ -275,7 +293,7 @@ class Runner:
         except Exception as error:
             # Fejldetaljer og kommando-output holdes i den private log.
             (self.state_dir / job["job_id"] / "error.txt").write_text(repr(error))
-            message = "Kørslen overskred 30 minutter og blev stoppet." if isinstance(error, subprocess.TimeoutExpired) else "Runneren eller kodeagenten fejlede. Se den private log, før du prøver igen."
+            message = "Kørslen overskred 30 minutter og blev stoppet." if isinstance(error, JobTimeout) else "Runneren eller kodeagenten fejlede. Se den private log, før du prøver igen."
             result = {"status": "stuck", "summary": message, "tests": [], "questions": [], "files_changed": []}
         with self.lock:
             self.backend.deadline = None
